@@ -11,12 +11,17 @@ class PlantationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Keep this development endpoint local until JWT is implemented.
-        abort_unless(app()->environment('local'), 404);
+        $user = $request->user('api');
 
-        return Plantation::all();
+        $query = Plantation::query();
+
+        if (!$user->isOwner()) {
+            $query->where('farmer_id', $user->id);
+        }
+
+        return $query->get();
     }
 
     /**
