@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -17,16 +19,60 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'municipality',
+        'contact_number',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+
     /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
      */
-    protected function casts(): array
+     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role_id', 'role_id');
+    }
+
+    public function plantations(): HasMany
+    {
+        return $this->hasMany(Plantation::class, 'farmer_id', 'id');
+    }
+
+    public function reviewedClassifications(): HasMany
+    {
+        return $this->hasMany(Classification::class, 'reviewed_by', 'id');
+    }
+
+    public function reviewedGuidance(): HasMany
+    {
+        return $this->hasMany(Guidance::class, 'reviewed_by', 'id');
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role?->role_name === Role::OWNER;
+    }
+
+    public function isCaretaker(): bool
+    {
+        return $this->role?->role_name === Role::CARETAKER;
     }
 }
