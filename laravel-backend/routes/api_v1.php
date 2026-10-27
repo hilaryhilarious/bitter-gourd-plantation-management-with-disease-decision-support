@@ -40,8 +40,6 @@ Route::middleware([
         ]);
     });
 
-    Route::apiResource(
-        'plantations',
-        PlantationController::class
-    )->only(['index']);
+    Route::apiResource('plantations', PlantationController::class)
+    ->only(['index', 'show']);
 });
