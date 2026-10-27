@@ -5,30 +5,26 @@ namespace App\Http\Resources\V1;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin \App\Models\Plantation */
 class PlantationResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
             'type' => 'plantation',
-
             'id' => $this->getKey(),
 
             'attributes' => [
                 'plantationName' => $this->plantation_name,
-                'locationDescription' => $this->location_description,
+
+                'locationDescription' => $this->when(
+                    $request->routeIs('plantations.show'),
+                    $this->location_description
+                ),
+
                 'areaSqm' => $this->area_sqm,
-
                 'plantingDate' => $this->planting_date?->toDateString(),
-
-                'expectedHarvestDate' =>
-                    $this->expected_harvest_date?->toDateString(),
-
+                'expectedHarvestDate' => $this->expected_harvest_date?->toDateString(),
                 'status' => $this->status,
                 'createdAt' => $this->created_at?->toISOString(),
                 'updatedAt' => $this->updated_at?->toISOString(),
@@ -39,6 +35,12 @@ class PlantationResource extends JsonResource
                     'data' => [
                         'type' => 'user',
                         'id' => $this->farmer_id,
+                    ],
+
+                    'links' => [
+                        'related' => route('caretakers.show', [
+                            'caretaker' => $this->farmer_id,
+                        ]),
                     ],
                 ],
 
