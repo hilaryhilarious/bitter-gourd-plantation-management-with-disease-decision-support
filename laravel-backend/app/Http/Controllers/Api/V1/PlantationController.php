@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Resources\V1\PlantationResource;
+
 use App\Models\Plantation;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Filters\V1\PlantationFilter;
+use App\Http\Resources\V1\PlantationResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class PlantationController extends APIController
@@ -13,7 +15,7 @@ class PlantationController extends APIController
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request,  PlantationFilter $filters): AnonymousResourceCollection
     {
         /** @var User|null $user */
         $user = $request->user('api');
@@ -26,12 +28,9 @@ class PlantationController extends APIController
             $query->where('farmer_id', $user->getKey());
         }
 
-        if ($this->include('caretaker')) {
-            $query->with('caretaker');
-        }
-
         return PlantationResource::collection(
             $query
+                ->filter($filters)
                 ->orderByDesc('plantation_id')
                 ->paginate(15)
                 ->withQueryString()
@@ -49,7 +48,7 @@ class PlantationController extends APIController
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Plantation $plantation): PlantationResource 
+    public function show(Request $request,Plantation $plantation): PlantationResource 
     {
         /** @var User|null $user */
         $user = $request->user('api');

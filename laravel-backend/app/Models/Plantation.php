@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Http\Filters\V1\QueryFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 class Plantation extends Model
 {
@@ -60,5 +62,12 @@ class Plantation extends Model
     public function harvests(): HasMany
     {
         return $this->hasMany(Harvest::class, 'plantation_id', 'plantation_id');
+    }
+
+    public function scopeFilter(
+    Builder $builder,
+    QueryFilter $filters
+    ): Builder {
+        return $filters->apply($builder);
     }
 }
