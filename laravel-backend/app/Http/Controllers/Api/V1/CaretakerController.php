@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class CaretakerController extends Controller
+class CaretakerController extends APIController
 {
     /**
      * Display a listing of the resource.
@@ -30,8 +29,19 @@ class CaretakerController extends Controller
             $query->whereKey($user->getKey());
         }
 
+        if ($this->include('plantations')) {
+            $query->with([
+                'plantations' => function ($query) {
+                    $query->orderByDesc('plantation_id');
+                },
+            ]);
+        }
+
         return UserResource::collection(
-            $query->orderBy('id')->paginate(15)->withQueryString()
+            $query
+                ->orderBy('id')
+                ->paginate(15)
+                ->withQueryString()
         );
     }
 
@@ -48,7 +58,7 @@ class CaretakerController extends Controller
      */
     public function show(Request $request, User $caretaker): UserResource 
     {
-        /** @var User|null $user */
+         /** @var User|null $user */
         $user = $request->user('api');
 
         abort_unless($user instanceof User, 401);
@@ -63,6 +73,14 @@ class CaretakerController extends Controller
                 && $caretaker->plantations()->exists(),
             404
         );
+
+        if ($this->include('plantations')) {
+            $caretaker->load([
+                'plantations' => function ($query) {
+                    $query->orderByDesc('plantation_id');
+                },
+            ]);
+        }
 
         return new UserResource($caretaker);
     }

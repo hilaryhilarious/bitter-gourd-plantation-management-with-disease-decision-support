@@ -30,6 +30,10 @@ class UserResource extends JsonResource
                 ),
             ],
 
+            'includes' => PlantationResource::collection(
+                $this->whenLoaded('plantations')
+            ),
+
             'links' => [
                 'self' => route('caretakers.show', [
                     'caretaker' => $this->getKey(),

@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\V1\PlantationResource;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Plantation;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class PlantationController extends Controller
+class PlantationController extends APIController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request) : AnonymousResourceCollection 
+    public function index(Request $request): AnonymousResourceCollection
     {
         /** @var User|null $user */
         $user = $request->user('api');
@@ -23,16 +22,20 @@ class PlantationController extends Controller
 
         $query = Plantation::query();
 
-        if (!$user->isOwner()) {
-            $query->where('farmer_id', $user->id);
+        if (! $user->isOwner()) {
+            $query->where('farmer_id', $user->getKey());
         }
 
-        $plantations = $query
-            ->orderByDesc('plantation_id')
-            ->paginate(15)
-            ->withQueryString();
+        if ($this->include('caretaker')) {
+            $query->with('caretaker');
+        }
 
-        return PlantationResource::collection($plantations);
+        return PlantationResource::collection(
+            $query
+                ->orderByDesc('plantation_id')
+                ->paginate(15)
+                ->withQueryString()
+        );
     }
 
     /**
@@ -46,7 +49,7 @@ class PlantationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show( Request $request, Plantation $plantation): PlantationResource 
+    public function show(Request $request, Plantation $plantation): PlantationResource 
     {
         /** @var User|null $user */
         $user = $request->user('api');
@@ -54,10 +57,13 @@ class PlantationController extends Controller
         abort_unless($user instanceof User, 401);
 
         $canView = $user->isOwner()
-            || (string) $plantation->farmer_id === (string) $user->id;
+            || (string) $plantation->farmer_id === (string) $user->getKey();
 
-        // Do not expose another caretaker's record.
         abort_unless($canView, 404);
+
+        if ($this->include('caretaker')) {
+            $plantation->load('caretaker');
+        }
 
         return new PlantationResource($plantation);
     }
