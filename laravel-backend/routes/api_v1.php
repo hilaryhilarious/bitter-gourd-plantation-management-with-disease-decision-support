@@ -50,4 +50,10 @@ Route::middleware([
 
     Route::apiResource('users.plantations', UserPlantationsController::class)
     ->only(['index']);
+
+    // Replace all editable plantation fields.
+    Route::put(
+        'plantations/{plantation}',
+        [PlantationController::class, 'replace']
+    )->name('plantations.replace');
 });

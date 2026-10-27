@@ -11,6 +11,7 @@ use App\Http\Resources\V1\PlantationResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\Api\V1\StorePlantationRequest;
 use Illuminate\Database\QueryException;
+use App\Http\Requests\Api\V1\ReplacePlantationRequest;
 class PlantationController extends APIController
 {
     /**
@@ -111,5 +112,17 @@ class PlantationController extends APIController
     }
 
     return $this->ok('Plantation successfully deleted');
+    }
+
+        /**
+     * Replace the specified resource in storage.
+     */
+    public function replace(
+        ReplacePlantationRequest $request,
+        Plantation $plantation
+    ) {
+        $plantation->update($request->mappedAttributes());
+
+        return new PlantationResource($plantation);
     }
 }
