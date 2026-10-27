@@ -11,6 +11,8 @@ abstract class QueryFilter
 
     protected array $allowedFilters = [];
 
+    protected array $sortable = [];
+
     public function __construct(protected Request $request)
     {
     }
@@ -33,5 +35,29 @@ abstract class QueryFilter
         }
 
         return $this->builder;
+    }
+
+    protected function sort(string $value): void
+    {
+        foreach (explode(',', $value) as $attribute) {
+            $attribute = trim($attribute);
+
+            $direction = str_starts_with($attribute, '-')
+                ? 'desc'
+                : 'asc';
+
+            $name = $direction === 'desc'
+                ? substr($attribute, 1)
+                : $attribute;
+
+            if (! array_key_exists($name, $this->sortable)) {
+                continue;
+            }
+
+            $this->builder->orderBy(
+                $this->sortable[$name],
+                $direction
+            );
+        }
     }
 }

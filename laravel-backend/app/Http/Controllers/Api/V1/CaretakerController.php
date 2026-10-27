@@ -6,13 +6,14 @@ use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Filters\V1\CaretakerFilter;
 
 class CaretakerController extends APIController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, CaretakerFilter $filters): AnonymousResourceCollection 
     {
         /** @var User|null $user */
         $user = $request->user('api');
@@ -39,6 +40,7 @@ class CaretakerController extends APIController
 
         return UserResource::collection(
             $query
+                ->filter($filters)
                 ->orderBy('id')
                 ->paginate(15)
                 ->withQueryString()

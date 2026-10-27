@@ -13,6 +13,18 @@ class PlantationFilter extends QueryFilter
         'createdAt',
         'updatedAt',
         'include',
+        'sort',
+    ];
+
+    protected array $sortable = [
+        'id' => 'plantation_id',
+        'plantationName' => 'plantation_name',
+        'status' => 'status',
+        'areaSqm' => 'area_sqm',
+        'plantingDate' => 'planting_date',
+        'expectedHarvestDate' => 'expected_harvest_date',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
     ];
 
     protected function status(string $value): void
