@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Filters\V1\PlantationFilter;
 use App\Http\Resources\V1\PlantationResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Requests\Api\V1\StorePlantationRequest;
 
 class PlantationController extends APIController
 {
@@ -40,9 +41,11 @@ class PlantationController extends APIController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePlantationRequest $request)
     {
-        //
+        return new PlantationResource(
+            Plantation::create($request->mappedAttributes())
+        );
     }
 
     /**

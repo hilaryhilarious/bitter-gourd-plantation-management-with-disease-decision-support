@@ -3,9 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Traits\ApiResponses;
 
 class APIController extends Controller
 {
+    use ApiResponses;
+
+    /**
+     * Determine if the client requested a relationship.
+     */
     protected function include(string $relationship): bool
     {
         $parameter = request()->query('include');
@@ -19,6 +25,10 @@ class APIController extends Controller
             explode(',', $parameter)
         );
 
-        return in_array(strtolower($relationship), $relationships, true);
+        return in_array(
+            strtolower($relationship),
+            $relationships,
+            true
+        );
     }
 }

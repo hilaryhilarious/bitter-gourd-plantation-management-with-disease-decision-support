@@ -16,6 +16,7 @@ class Plantation extends Model
     protected $primaryKey = 'plantation_id';
 
     protected $fillable = [
+        'farmer_id',
         'variety_id',
         'plantation_name',
         'location_description',
