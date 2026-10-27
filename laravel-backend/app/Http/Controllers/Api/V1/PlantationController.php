@@ -12,6 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\Api\V1\StorePlantationRequest;
 use Illuminate\Database\QueryException;
 use App\Http\Requests\Api\V1\ReplacePlantationRequest;
+use App\Http\Requests\Api\V1\UpdatePlantationRequest;
 class PlantationController extends APIController
 {
     /**
@@ -74,9 +75,10 @@ class PlantationController extends APIController
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdatePlantationRequest $request, Plantation $plantation) 
     {
-        //
+        $plantation->update($request->mappedAttributes());
+        return new PlantationResource($plantation);
     }
 
     /**

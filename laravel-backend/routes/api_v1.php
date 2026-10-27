@@ -56,4 +56,10 @@ Route::middleware([
         'plantations/{plantation}',
         [PlantationController::class, 'replace']
     )->name('plantations.replace');
+
+    // Update only the submitted plantation fields.
+    Route::patch(
+        'plantations/{plantation}',
+        [PlantationController::class, 'update']
+    )->name('plantations.update');
 });
