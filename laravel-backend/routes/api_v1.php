@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\PlantationController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\CaretakerController;
+use App\Http\Controllers\Api\V1\UserPlantationsController;
 
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
@@ -46,4 +47,7 @@ Route::middleware([
 
     Route::apiResource('caretakers', CaretakerController::class)
     ->only(['index', 'show']);
+
+    Route::apiResource('users.plantations', UserPlantationsController::class)
+    ->only(['index']);
 });
