@@ -43,7 +43,7 @@ Route::middleware([
     });
 
     Route::apiResource('plantations', PlantationController::class)
-    ->only(['index', 'show', 'store']);
+    ->only(['index', 'show', 'store', 'destroy']);
 
     Route::apiResource('caretakers', CaretakerController::class)
     ->only(['index', 'show']);

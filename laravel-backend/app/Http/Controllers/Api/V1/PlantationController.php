@@ -10,7 +10,7 @@ use App\Http\Filters\V1\PlantationFilter;
 use App\Http\Resources\V1\PlantationResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\Api\V1\StorePlantationRequest;
-
+use Illuminate\Database\QueryException;
 class PlantationController extends APIController
 {
     /**
@@ -81,8 +81,35 @@ class PlantationController extends APIController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, Plantation $plantation)
     {
-        //
+          /** @var User|null $user */
+    $user = $request->user('api');
+
+    abort_unless($user instanceof User, 401);
+
+    $canDelete = $user->isOwner()
+        || (
+            $user->isCaretaker()
+            && (string) $plantation->farmer_id
+                === (string) $user->getKey()
+        );
+
+    abort_unless($canDelete, 404);
+
+    try {
+        $plantation->delete();
+    } catch (QueryException $exception) {
+        // MySQL rejects deletion when related records reference the plantation.
+        if ((int) ($exception->errorInfo[1] ?? 0) === 1451) {
+            return response()->json([
+                'message' => 'This plantation has related records and cannot be deleted.',
+            ], 409);
+        }
+
+        throw $exception;
+    }
+
+    return $this->ok('Plantation successfully deleted');
     }
 }
