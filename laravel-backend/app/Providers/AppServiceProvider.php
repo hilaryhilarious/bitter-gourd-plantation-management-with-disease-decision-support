@@ -26,5 +26,5 @@ class AppServiceProvider extends ServiceProvider
             Plantation::class,
             PlantationPolicy::class
         );
-    }
+    }  
 }

@@ -45,8 +45,14 @@ class PlantationController extends APIController
      */
     public function store(StorePlantationRequest $request)
     {
-        return new PlantationResource(
-            Plantation::create($request->mappedAttributes())
+        if ($this->isAble('store', Plantation::class)) {
+            return new PlantationResource(
+                Plantation::create($request->mappedAttributes())
+            );
+        }
+
+        return $this->notAuthorized(
+            'You are not authorized to create plantations.'
         );
     }
 
@@ -93,47 +99,45 @@ class PlantationController extends APIController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Plantation $plantation)
+    public function destroy(Plantation $plantation)
     {
-          /** @var User|null $user */
-    $user = $request->user('api');
-
-    abort_unless($user instanceof User, 401);
-
-    $canDelete = $user->isOwner()
-        || (
-            $user->isCaretaker()
-            && (string) $plantation->farmer_id
-                === (string) $user->getKey()
-        );
-
-    abort_unless($canDelete, 404);
-
-    try {
-        $plantation->delete();
-    } catch (QueryException $exception) {
-        // MySQL rejects deletion when related records reference the plantation.
-        if ((int) ($exception->errorInfo[1] ?? 0) === 1451) {
-            return response()->json([
-                'message' => 'This plantation has related records and cannot be deleted.',
-            ], 409);
+        if (! $this->isAble('delete', $plantation)) {
+            return $this->notAuthorized(
+                'You are not authorized to delete that plantation.'
+            );
         }
 
-        throw $exception;
+        try {
+            $plantation->delete();
+        } catch (QueryException $exception) {
+            if ((int) ($exception->errorInfo[1] ?? 0) === 1451) {
+                return $this->error(
+                    'This plantation has related records and cannot be deleted.',
+                    409
+                );
+            }
+
+            throw $exception;
+        }
+
+        return $this->ok('Plantation successfully deleted');
     }
 
-    return $this->ok('Plantation successfully deleted');
-    }
-
-        /**
+    /**
      * Replace the specified resource in storage.
      */
     public function replace(
         ReplacePlantationRequest $request,
         Plantation $plantation
     ) {
-        $plantation->update($request->mappedAttributes());
+        if ($this->isAble('replace', $plantation)) {
+            $plantation->update($request->mappedAttributes());
 
-        return new PlantationResource($plantation);
+            return new PlantationResource($plantation);
+        }
+
+        return $this->notAuthorized(
+            'You are not authorized to replace that plantation.'
+        );
     }
 }

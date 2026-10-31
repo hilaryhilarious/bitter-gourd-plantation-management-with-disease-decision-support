@@ -14,6 +14,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use App\Http\Filters\V1\QueryFilter;
 use Illuminate\Database\Eloquent\Builder;
+use App\Permissions\V1\Abilities;
+use Illuminate\Support\Facades\Auth;
+use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -47,10 +51,16 @@ class User extends Authenticatable implements JWTSubject
         return $this->getKey();
     }
 
-    public function getJWTCustomClaims()
+    /**
+     * Get the custom claims added to the JWT.
+     *
+     * @return array<string, mixed>
+     */
+    public function getJWTCustomClaims(): array
     {
-        // Abilities will be added in Step 20.
-        return [];
+        return [
+            'abilities' => Abilities::getAbilities($this),
+        ];
     }
 
     /**
@@ -58,7 +68,7 @@ class User extends Authenticatable implements JWTSubject
      *
      * @return array<string, string>
      */
-     protected function casts(): array
+    protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
@@ -94,5 +104,32 @@ class User extends Authenticatable implements JWTSubject
     public function isCaretaker(): bool
     {
         return $this->role?->role_name === Role::CARETAKER;
+    }
+
+    /**
+     * Determine whether the current token grants an ability.
+     */
+    public function tokenCan(string $ability): bool
+    {
+        try {
+            /** @var JWTGuard $guard */
+            $guard = Auth::guard('api');
+
+            $payload = $guard->payload();
+
+            if (
+                (string) $payload->get('sub')
+                !== (string) $this->getKey()
+            ) {
+                return false;
+            }
+
+            $abilities = $payload->get('abilities', []);
+
+            return is_array($abilities)
+                && in_array($ability, $abilities, true);
+        } catch (JWTException $exception) {
+            return false;
+        }
     }
 }

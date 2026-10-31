@@ -21,7 +21,7 @@ class UpdatePlantationRequest extends BasePlantationRequest
         return $user instanceof User
             && $user->status === 'active';
     }
-    
+
     /**
      * Get the validation rules that apply to the request.
      *

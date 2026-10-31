@@ -17,8 +17,7 @@ class StorePlantationRequest extends BasePlantationRequest
         $user = $this->user('api');
 
         return $user instanceof User
-            && $user->status === 'active'
-            && ($user->isOwner() || $user->isCaretaker());
+            && $user->status === 'active';
     }
 
     /**

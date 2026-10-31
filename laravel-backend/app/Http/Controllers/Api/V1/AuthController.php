@@ -88,12 +88,24 @@ class AuthController extends Controller
         );
     }
 
-        public function refresh(): JsonResponse
+    /**
+     * Refresh the token and its server-assigned abilities.
+     */
+    public function refresh(): JsonResponse
     {
         /** @var JWTGuard $guard */
         $guard = Auth::guard('api');
 
-        $token = $guard->refresh();
+        /** @var User|null $user */
+        $user = $guard->user();
+
+        if (! $user || $user->status !== 'active') {
+            return $this->error('Unauthenticated.', 401);
+        }
+
+        $token = $guard
+            ->claims($user->getJWTCustomClaims())
+            ->refresh();
 
         return $this->ok(
             'Token refreshed',
