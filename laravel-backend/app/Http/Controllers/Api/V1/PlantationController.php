@@ -75,10 +75,19 @@ class PlantationController extends APIController
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdatePlantationRequest $request, Plantation $plantation) 
-    {
-        $plantation->update($request->mappedAttributes());
-        return new PlantationResource($plantation);
+    public function update(
+        UpdatePlantationRequest $request,
+        Plantation $plantation
+    ) {
+        if ($this->isAble('update', $plantation)) {
+            $plantation->update($request->mappedAttributes());
+
+            return new PlantationResource($plantation);
+        }
+
+        return $this->notAuthorized(
+            'You are not authorized to update that plantation.'
+        );
     }
 
     /**

@@ -17,24 +17,11 @@ class UpdatePlantationRequest extends BasePlantationRequest
     public function authorize(): bool
     {
         $user = $this->user('api');
-        $plantation = $this->route('plantation');
 
-        if (
-            ! $user instanceof User
-            || ! $plantation instanceof Plantation
-            || $user->status !== 'active'
-        ) {
-            return false;
-        }
-
-        return $user->isOwner()
-            || (
-                $user->isCaretaker()
-                && (string) $plantation->farmer_id
-                    === (string) $user->getKey()
-            );
+        return $user instanceof User
+            && $user->status === 'active';
     }
-
+    
     /**
      * Get the validation rules that apply to the request.
      *

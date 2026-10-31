@@ -43,4 +43,12 @@ trait ApiResponses
             'status' => $statusCode,
         ], $statusCode);
     }
+
+    /**
+     * Return a response when the user is not authorized.
+     */
+    protected function notAuthorized(string $message): JsonResponse
+    {
+        return $this->error($message, 403);
+    }
 }

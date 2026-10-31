@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Traits\ApiResponses;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class APIController extends Controller
 {
-    use ApiResponses;
+    use ApiResponses, AuthorizesRequests;
 
     /**
      * Determine if the client requested a relationship.
@@ -30,5 +32,19 @@ class APIController extends Controller
             $relationships,
             true
         );
+    }
+
+    /**
+     * Determine whether the authenticated user may perform an action.
+     */
+    public function isAble(string $ability, mixed $target): bool
+    {
+        try {
+            $this->authorize($ability, $target);
+
+            return true;
+        } catch (AuthorizationException $exception) {
+            return false;
+        }
     }
 }
