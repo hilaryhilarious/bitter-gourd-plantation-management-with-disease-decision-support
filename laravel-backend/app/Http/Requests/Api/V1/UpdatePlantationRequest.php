@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use App\Permissions\V1\Abilities;
 
 class UpdatePlantationRequest extends BasePlantationRequest
 {
@@ -29,7 +30,7 @@ class UpdatePlantationRequest extends BasePlantationRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => [
                 'required',
                 'array:type,attributes,relationships',
@@ -117,6 +118,11 @@ class UpdatePlantationRequest extends BasePlantationRequest
                 Rule::exists('crop_varieties', 'variety_id'),
             ],
         ];
+        if ($this->user('api')?->tokenCan(Abilities::UpdateOwnPlantation)) {
+            $rules['data.relationships.caretaker'] = ['prohibited'];
+        }
+
+        return $rules;
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use App\Permissions\V1\Abilities;
 
 class StorePlantationRequest extends BasePlantationRequest
 {
@@ -146,7 +147,7 @@ class StorePlantationRequest extends BasePlantationRequest
             $caretakerId = $this->input($path);
 
             if (
-                ! $user->isOwner()
+                $user->tokenCan(Abilities::CreateOwnPlantation)
                 && (string) $caretakerId !== (string) $user->getKey()
             ) {
                 $validator->errors()->add(
