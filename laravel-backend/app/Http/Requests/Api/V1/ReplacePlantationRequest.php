@@ -41,7 +41,7 @@ class ReplacePlantationRequest extends BasePlantationRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'data' => [
                 'required',
                 'array:type,attributes,relationships',
@@ -143,6 +143,14 @@ class ReplacePlantationRequest extends BasePlantationRequest
                 Rule::exists('crop_varieties', 'variety_id'),
             ],
         ];
+        $parent = $this->route('user');
+
+        if ($parent instanceof User) {
+            $rules['data.relationships.caretaker.data.id'][] =
+                Rule::in([$parent->getKey()]);
+        }
+
+        return $rules;
     }
 
     /**

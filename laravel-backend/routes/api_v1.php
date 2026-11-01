@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\CaretakerController;
 use App\Http\Controllers\Api\V1\UserPlantationsController;
 
+
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
     Route::post('register', [
@@ -48,18 +49,24 @@ Route::middleware([
     Route::apiResource('caretakers', CaretakerController::class)
     ->only(['index', 'show']);
 
+    // List, create, and delete plantations belonging to a specific user.
     Route::apiResource('users.plantations', UserPlantationsController::class)
-    ->only(['index']);
+        ->only(['index', 'store', 'destroy'])
+        ->scoped();
 
-    // Replace all editable plantation fields.
+    // Replace all editable fields of that user's plantation.
     Route::put(
-        'plantations/{plantation}',
-        [PlantationController::class, 'replace']
-    )->name('plantations.replace');
+        'users/{user}/plantations/{plantation}',
+        [UserPlantationsController::class, 'replace']
+    )
+        ->scopeBindings()
+        ->name('users.plantations.replace');
 
-    // Update only the submitted plantation fields.
+    // Update only submitted fields of that user's plantation.
     Route::patch(
-        'plantations/{plantation}',
-        [PlantationController::class, 'update']
-    )->name('plantations.update');
+        'users/{user}/plantations/{plantation}',
+        [UserPlantationsController::class, 'update']
+    )
+        ->scopeBindings()
+        ->name('users.plantations.update');
 });

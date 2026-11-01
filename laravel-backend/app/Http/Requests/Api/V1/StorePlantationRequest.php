@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use App\Permissions\V1\Abilities;
+use Illuminate\Validation\ValidationException;
 
 class StorePlantationRequest extends BasePlantationRequest
 {
@@ -19,6 +20,54 @@ class StorePlantationRequest extends BasePlantationRequest
 
         return $user instanceof User
             && $user->status === 'active';
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->routeIs('users.plantations.store')) {
+            return;
+        }
+
+        $user = $this->route('user');
+        $data = $this->input('data');
+
+        if (! $user instanceof User || ! is_array($data)) {
+            return;
+        }
+
+        if (
+            isset($data['relationships'])
+            && ! is_array($data['relationships'])
+        ) {
+            return;
+        }
+
+        $caretakerId = data_get(
+            $data,
+            'relationships.caretaker.data.id'
+        );
+
+        if (
+            $caretakerId !== null
+            && (string) $caretakerId !== (string) $user->getKey()
+        ) {
+            throw ValidationException::withMessages([
+                'data.relationships.caretaker.data.id' =>
+                    'The caretaker must match the user in the URL.',
+            ]);
+        }
+
+        data_set($data, 'relationships.caretaker.data', [
+            'type' => 'user',
+            'id' => $user->getKey(),
+        ]);
+
+        $this->merge([
+            'data' => $data,
+        ]);
     }
 
     /**

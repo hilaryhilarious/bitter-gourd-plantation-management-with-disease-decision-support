@@ -122,7 +122,14 @@ class UpdatePlantationRequest extends BasePlantationRequest
             $rules['data.relationships.caretaker'] = ['prohibited'];
         }
 
-        return $rules;
+        $parent = $this->route('user');
+
+        if ($parent instanceof User) {
+            $rules['data.relationships.caretaker.data.id'][] =
+                Rule::in([$parent->getKey()]);
+        }
+
+        return $rules;    
     }
 
     /**
