@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\CaretakerController;
 use App\Http\Controllers\Api\V1\UserPlantationsController;
+use App\Http\Controllers\Api\V1\UserController;
 
 
 // Public authentication endpoints.
@@ -69,4 +70,19 @@ Route::middleware([
     )
         ->scopeBindings()
         ->name('users.plantations.update');
+        
+
+    // Owner-only account management, enforced by UserPolicy.
+    Route::apiResource('users', UserController::class)
+        ->only(['index', 'show', 'store', 'destroy']);
+
+    Route::put(
+        'users/{user}',
+        [UserController::class, 'replace']
+    )->name('users.replace');
+
+    Route::patch(
+        'users/{user}',
+        [UserController::class, 'update']
+    )->name('users.update');
 });

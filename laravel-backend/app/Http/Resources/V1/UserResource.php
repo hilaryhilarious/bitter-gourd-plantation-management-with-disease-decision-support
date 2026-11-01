@@ -5,6 +5,7 @@ namespace App\Http\Resources\V1;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin \App\Models\User */
 class UserResource extends JsonResource
 {
     /**
@@ -14,6 +15,14 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $management = $request->routeIs([
+            'users.index',
+            'users.show',
+            'users.store',
+            'users.replace',
+            'users.update',
+        ]);
+
         return [
             'type' => 'user',
             'id' => $this->getKey(),
@@ -21,8 +30,16 @@ class UserResource extends JsonResource
             'attributes' => [
                 'name' => $this->name,
 
+                $this->mergeWhen($management, [
+                    'email' => $this->email,
+                    'municipality' => $this->municipality,
+                    'contactNumber' => $this->contact_number,
+                    'status' => $this->status,
+                    'roleId' => $this->role_id,
+                ]),
+
                 $this->mergeWhen(
-                    $request->routeIs('caretakers.*'),
+                    $management || $request->routeIs('caretakers.*'),
                     [
                         'createdAt' => $this->created_at?->toISOString(),
                         'updatedAt' => $this->updated_at?->toISOString(),
@@ -35,9 +52,13 @@ class UserResource extends JsonResource
             ),
 
             'links' => [
-                'self' => route('caretakers.show', [
-                    'caretaker' => $this->getKey(),
-                ]),
+                'self' => $management
+                    ? route('users.show', [
+                        'user' => $this->getKey(),
+                    ])
+                    : route('caretakers.show', [
+                        'caretaker' => $this->getKey(),
+                    ]),
             ],
         ];
     }

@@ -153,7 +153,8 @@ class StorePlantationRequest extends BasePlantationRequest
                 'required',
                 'integer',
                 Rule::exists('users', 'id')
-                    ->where('status', 'active'),
+                    ->where('status', 'active')
+                    ->whereNull('deleted_at'),
             ],
 
             'data.relationships.variety' => [

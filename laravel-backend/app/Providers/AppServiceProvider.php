@@ -6,6 +6,8 @@ use App\Models\Plantation;
 use App\Policies\V1\PlantationPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use App\Models\User;
+use App\Policies\V1\UserPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,5 +28,7 @@ class AppServiceProvider extends ServiceProvider
             Plantation::class,
             PlantationPolicy::class
         );
+
+        Gate::policy(User::class, UserPolicy::class);
     }  
 }

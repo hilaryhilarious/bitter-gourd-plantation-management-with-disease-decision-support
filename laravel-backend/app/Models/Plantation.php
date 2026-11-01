@@ -37,7 +37,8 @@ class Plantation extends Model
 
     public function caretaker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'farmer_id', 'id');
+        return $this->belongsTo(User::class, 'farmer_id', 'id')
+            ->withTrashed();
     }
 
     public function variety(): BelongsTo
