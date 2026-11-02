@@ -120,10 +120,9 @@ class PlantationController extends APIController
     }
 
     /**
-     * Delete a plantation.
+     * Remove the specified resource from storage.
      *
-     * Requires permission to delete the specified plantation.
-     * Deletion is rejected when related records prevent removal.
+     * Soft deletes the plantation without deleting its related records.
      */
     public function destroy(Plantation $plantation)
     {
@@ -133,18 +132,7 @@ class PlantationController extends APIController
             );
         }
 
-        try {
-            $plantation->delete();
-        } catch (QueryException $exception) {
-            if ((int) ($exception->errorInfo[1] ?? 0) === 1451) {
-                return $this->error(
-                    'This plantation has related records and cannot be deleted.',
-                    409
-                );
-            }
-
-            throw $exception;
-        }
+        $plantation->delete();
 
         return $this->ok('Plantation successfully deleted');
     }
@@ -167,5 +155,73 @@ class PlantationController extends APIController
         return $this->notAuthorized(
             'You are not authorized to replace that plantation.'
         );
+    }
+
+    /**
+     * List soft-deleted plantations.
+     *
+     * Owners only.
+     */
+    public function trash()
+    {
+        if (! $this->isAble('viewHistory', Plantation::class)) {
+            return $this->notAuthorized(
+                'You are not authorized to view deleted plantations.'
+            );
+        }
+
+        return PlantationResource::collection(
+            Plantation::onlyTrashed()
+                ->orderByDesc('deleted_at')
+                ->orderByDesc('plantation_id')
+                ->paginate(15)
+                ->withQueryString()
+        );
+    }
+
+    /**
+     * Display a current or deleted plantation with record counts.
+     *
+     * Owners only. Related records remain stored after deletion.
+     */
+    public function history(string $id)
+    {
+        if (! $this->isAble('viewHistory', Plantation::class)) {
+            return $this->notAuthorized(
+                'You are not authorized to view plantation history.'
+            );
+        }
+
+        $plantation = Plantation::withTrashed()
+            ->with('caretaker')
+            ->withCount([
+                'classifications',
+                'observations',
+                'activities',
+                'harvests',
+            ])
+            ->findOrFail($id);
+
+        return new PlantationResource($plantation);
+    }
+
+    /**
+     * Restore a soft-deleted plantation.
+     *
+     * Related records are preserved and are not recreated.
+     */
+    public function restore(string $id)
+    {
+        $plantation = Plantation::onlyTrashed()->findOrFail($id);
+
+        if (! $this->isAble('restore', $plantation)) {
+            return $this->notAuthorized(
+                'You are not authorized to restore that plantation.'
+            );
+        }
+
+        $plantation->restore();
+
+        return new PlantationResource($plantation);
     }
 }

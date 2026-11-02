@@ -60,6 +60,13 @@ return [
             'report' => false,
         ],
 
+        'leaf_images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/leaf-images'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
     ],
 
     /*

@@ -81,4 +81,45 @@ class PlantationPolicy
             && (string) $plantation->farmer_id
                 === (string) $user->getKey();
     }
+
+    /**
+     * Determine whether the user can view plantation history.
+     */
+    public function viewHistory(User $user): bool
+    {
+        return $user->status === 'active'
+            && $user->isOwner()
+            && $user->tokenCan(Abilities::ViewPlantationHistory);
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     */
+    public function restore(User $user, Plantation $plantation): bool
+    {
+        return $user->status === 'active'
+            && $user->isOwner()
+            && $user->tokenCan(Abilities::RestorePlantation);
+    }
+
+    /**
+     * Determine whether the user can view plantation decision support.
+     */
+    public function advisor(User $user, Plantation $plantation): bool
+    {
+        if (
+            $user->status !== 'active'
+            || $plantation->trashed()
+            || ! $user->tokenCan(Abilities::ViewAdvisor)
+        ) {
+            return false;
+        }
+
+        return $user->isOwner()
+            || (
+                $user->isCaretaker()
+                && (string) $plantation->farmer_id
+                    === (string) $user->getKey()
+            );
+    }
 }

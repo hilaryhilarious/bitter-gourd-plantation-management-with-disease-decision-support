@@ -14,13 +14,27 @@ class PlantationResource extends JsonResource
             'type' => 'plantation',
             'id' => $this->getKey(),
 
+            'historyCounts' => $this->when(
+                $request->routeIs('plantations.history'),
+                fn () => [
+                    'classifications' => $this->classifications_count,
+                    'observations' => $this->observations_count,
+                    'activities' => $this->activities_count,
+                    'harvests' => $this->harvests_count,
+                ]
+            ),
+
             'attributes' => [
                 'plantationName' => $this->plantation_name,
+                'deletedAt' => $this->deleted_at?->toISOString(),
 
                 'locationDescription' => $this->when(
-                    $request->routeIs('plantations.show'),
-                    $this->location_description
-                ),
+                $request->routeIs([
+                    'plantations.show',
+                    'plantations.history',
+                ]),
+                $this->location_description
+            ),
 
                 'areaSqm' => $this->area_sqm,
                 'plantingDate' => $this->planting_date?->toDateString(),
@@ -57,9 +71,13 @@ class PlantationResource extends JsonResource
             ),
 
             'links' => [
-                'self' => route('plantations.show', [
-                    'plantation' => $this->getKey(),
-                ]),
+                'self' => $this->trashed()
+                    ? route('plantations.history', [
+                        'id' => $this->getKey(),
+                    ])
+                    : route('plantations.show', [
+                        'plantation' => $this->getKey(),
+                    ]),
             ],
         ];
     }

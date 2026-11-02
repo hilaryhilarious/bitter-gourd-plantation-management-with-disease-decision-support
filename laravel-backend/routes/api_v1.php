@@ -7,7 +7,13 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\CaretakerController;
 use App\Http\Controllers\Api\V1\UserPlantationsController;
 use App\Http\Controllers\Api\V1\UserController;
-
+use App\Http\Controllers\Api\V1\ObservationController;
+use App\Http\Controllers\Api\V1\ActivityController;
+use App\Http\Controllers\Api\V1\HarvestController;
+use App\Http\Controllers\Api\V1\GuidanceController;
+use App\Http\Controllers\Api\V1\PlantationAdvisorController;
+use App\Http\Controllers\Api\V1\ClassificationController;
+use App\Http\Controllers\Api\V1\DashboardController;
 
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
@@ -44,45 +50,172 @@ Route::middleware([
         ]);
     });
 
+    // Must precede plantations/{plantation}.
+    Route::get('plantations/trash', [PlantationController::class, 'trash'])
+    ->name('plantations.trash');
+
     Route::apiResource('plantations', PlantationController::class)
     ->only(['index', 'show', 'store', 'destroy']);
+
+    Route::get('plantations/{id}/history', [PlantationController::class, 'history'])
+    ->name('plantations.history');
+
+    Route::post('plantations/{id}/restore', [PlantationController::class, 'restore'])
+    ->name('plantations.restore');
 
     Route::apiResource('caretakers', CaretakerController::class)
     ->only(['index', 'show']);
 
     // List, create, and delete plantations belonging to a specific user.
     Route::apiResource('users.plantations', UserPlantationsController::class)
-        ->only(['index', 'store', 'destroy'])
-        ->scoped();
+    ->only(['index', 'store', 'destroy'])
+    ->scoped();
 
     // Replace all editable fields of that user's plantation.
-    Route::put(
-        'users/{user}/plantations/{plantation}',
-        [UserPlantationsController::class, 'replace']
-    )
-        ->scopeBindings()
-        ->name('users.plantations.replace');
+    Route::put('users/{user}/plantations/{plantation}', [UserPlantationsController::class, 'replace'])
+    ->scopeBindings()
+    ->name('users.plantations.replace');
 
     // Update only submitted fields of that user's plantation.
-    Route::patch(
-        'users/{user}/plantations/{plantation}',
-        [UserPlantationsController::class, 'update']
-    )
-        ->scopeBindings()
-        ->name('users.plantations.update');
+    Route::patch('users/{user}/plantations/{plantation}',[UserPlantationsController::class, 'update'])
+    ->scopeBindings()
+    ->name('users.plantations.update');
         
-
     // Owner-only account management, enforced by UserPolicy.
     Route::apiResource('users', UserController::class)
         ->only(['index', 'show', 'store', 'destroy']);
 
-    Route::put(
-        'users/{user}',
-        [UserController::class, 'replace']
-    )->name('users.replace');
+    Route::put('users/{user}', [UserController::class, 'replace'])
+    ->name('users.replace');
 
-    Route::patch(
-        'users/{user}',
-        [UserController::class, 'update']
-    )->name('users.update');
+    Route::patch('users/{user}', [UserController::class, 'update'])
+    ->name('users.update');
+
+    //Observation routes
+    Route::get('observation-types', [ObservationController::class, 'types'])
+    ->name('observation-types.index');
+
+    // Register the static trash path before the observation resource.
+    Route::get('plantations/{plantation}/observations/trash',[ObservationController::class, 'trash'])
+    ->name('plantations.observations.trash');
+
+    Route::apiResource('plantations.observations', ObservationController::class)
+    ->only(['index', 'show', 'store', 'destroy'])
+    ->scoped();
+
+    Route::match(['PUT', 'PATCH'], 'plantations/{plantation}/observations/{observation}', [ObservationController::class, 'update'])
+    ->scopeBindings()
+    ->name('plantations.observations.update');
+
+    Route::post('plantations/{plantation}/observations/{id}/restore', [ObservationController::class, 'restore'])
+    ->name('plantations.observations.restore');
+
+    //Activity routes
+    Route::get('activity-types', [ActivityController::class, 'types'])
+    ->name('activity-types.index');
+
+    // Register before the activity resource route.
+    Route::get(
+        'plantations/{plantation}/activities/trash',
+        [ActivityController::class, 'trash']
+    )->name('plantations.activities.trash');
+
+    Route::apiResource(
+        'plantations.activities',
+        ActivityController::class
+    )
+        ->only(['index', 'show', 'store', 'destroy'])
+        ->scoped();
+
+    Route::match(
+        ['PUT', 'PATCH'],
+        'plantations/{plantation}/activities/{activity}',
+        [ActivityController::class, 'update']
+    )
+        ->scopeBindings()
+        ->name('plantations.activities.update');
+
+    Route::post(
+        'plantations/{plantation}/activities/{id}/restore',
+        [ActivityController::class, 'restore']
+    )->name('plantations.activities.restore');
+
+    //Harvest routes
+    Route::get('plantations/{plantation}/harvests/trash', [HarvestController::class, 'trash'])
+    ->name('plantations.harvests.trash');
+
+    Route::apiResource(
+        'plantations.harvests',
+        HarvestController::class
+    )
+        ->only(['index', 'show', 'store', 'destroy'])
+        ->scoped();
+
+    Route::match(
+        ['PUT', 'PATCH'],
+        'plantations/{plantation}/harvests/{harvest}',
+        [HarvestController::class, 'update']
+    )
+        ->scopeBindings()
+        ->name('plantations.harvests.update');
+
+    Route::post(
+        'plantations/{plantation}/harvests/{id}/restore',
+        [HarvestController::class, 'restore']
+    )->name('plantations.harvests.restore');
+
+    //Guidance routes   
+        // Register before guidance/{guidance}.
+    Route::get(
+        'guidance/trash',
+        [GuidanceController::class, 'trash']
+    )->name('guidance.trash');
+
+    Route::apiResource('guidance', GuidanceController::class)
+        ->only(['index', 'show', 'store', 'destroy']);
+
+    Route::match(
+        ['PUT', 'PATCH'],
+        'guidance/{guidance}',
+        [GuidanceController::class, 'update']
+    )->name('guidance.update');
+
+    Route::post(
+        'guidance/{guidance}/publish',
+        [GuidanceController::class, 'publish']
+    )->name('guidance.publish');
+
+    Route::post(
+        'guidance/{id}/restore',
+        [GuidanceController::class, 'restore']
+    )->name('guidance.restore');
+
+    Route::get(
+    'plantations/{plantation}/advisor',
+    [PlantationAdvisorController::class, 'show']
+    )->name('plantations.advisor.show');
+
+    Route::apiResource(
+    'plantations.classifications',
+    ClassificationController::class
+    )
+        ->only(['index', 'store', 'show'])
+        ->scoped();
+
+    Route::get(
+        'plantations/{plantation}/classifications/{classification}/image',
+        [ClassificationController::class, 'image']
+    )
+        ->scopeBindings()
+        ->name('plantations.classifications.image');
+
+    Route::post(
+        'plantations/{plantation}/classifications/{classification}/review',
+        [ClassificationController::class, 'review']
+    )
+        ->scopeBindings()
+        ->name('plantations.classifications.review');
+
+    Route::get('dashboard', DashboardController::class)
+        ->name('dashboard.show');
 });

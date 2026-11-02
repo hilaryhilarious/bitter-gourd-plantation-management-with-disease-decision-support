@@ -118,8 +118,10 @@ class UserPlantationsController extends APIController
         );
     }
 
-    /**
+        /**
      * Remove the specified resource from storage.
+     *
+     * Soft deletes the plantation without deleting its related records.
      */
     public function destroy(User $user, Plantation $plantation)
     {
@@ -129,18 +131,7 @@ class UserPlantationsController extends APIController
             );
         }
 
-        try {
-            $plantation->delete();
-        } catch (QueryException $exception) {
-            if ((int) ($exception->errorInfo[1] ?? 0) === 1451) {
-                return $this->error(
-                    'This plantation has related records and cannot be deleted.',
-                    409
-                );
-            }
-
-            throw $exception;
-        }
+        $plantation->delete();
 
         return $this->ok('Plantation successfully deleted');
     }
