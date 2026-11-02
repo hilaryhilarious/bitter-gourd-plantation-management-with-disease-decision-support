@@ -31,7 +31,7 @@ final class Abilities
      */
     public static function getAbilities(User $user): array
     {
-        if ($user->status !== 'active') {
+        if ($user->trashed() || $user->status !== 'active') {
             return [];
         }
 

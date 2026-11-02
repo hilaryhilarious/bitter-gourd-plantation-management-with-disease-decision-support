@@ -118,9 +118,9 @@ class UpdatePlantationRequest extends BasePlantationRequest
                 Rule::exists('crop_varieties', 'variety_id'),
             ],
         ];
-        if ($this->user('api')?->tokenCan(Abilities::UpdateOwnPlantation)) {
-            $rules['data.relationships.caretaker'] = ['prohibited'];
-        }
+        if (! $this->user('api')?->tokenCan(Abilities::UpdatePlantation)) {
+        $rules['data.relationships.caretaker'] = ['prohibited'];
+    }
 
         $parent = $this->route('user');
 

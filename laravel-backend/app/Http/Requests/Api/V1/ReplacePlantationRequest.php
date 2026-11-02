@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use App\Permissions\V1\Abilities;
 
 class ReplacePlantationRequest extends BasePlantationRequest
 {
@@ -171,7 +172,7 @@ class ReplacePlantationRequest extends BasePlantationRequest
             $caretakerId = $this->input($path);
 
             if (
-                ! $user->isOwner()
+                ! $user->tokenCan(Abilities::ReplacePlantation)
                 && (string) $caretakerId !== (string) $user->getKey()
             ) {
                 $validator->errors()->add(

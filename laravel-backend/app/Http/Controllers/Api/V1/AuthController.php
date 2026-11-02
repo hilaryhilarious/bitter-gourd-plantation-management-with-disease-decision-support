@@ -19,9 +19,8 @@ class AuthController extends Controller
     use ApiResponses;
 
     public function register(
-        RegisterUserRequest $request
-    ): JsonResponse {
-        $data = $request->validated();
+        RegisterUserRequest $request ): JsonResponse {
+            $data = $request->validated();
 
         $token = DB::transaction(function () use ($data) {
             $caretakerRole = Role::query()

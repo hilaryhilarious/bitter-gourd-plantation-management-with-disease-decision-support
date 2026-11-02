@@ -108,10 +108,14 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Determine whether the current token grants an ability.
+     * Determine whether the current token and account grant an ability.
      */
     public function tokenCan(string $ability): bool
     {
+        if ($this->trashed() || $this->status !== 'active') {
+            return false;
+        }
+
         try {
             /** @var JWTGuard $guard */
             $guard = Auth::guard('api');
@@ -128,9 +132,15 @@ class User extends Authenticatable implements JWTSubject
             $abilities = $payload->get('abilities', []);
 
             return is_array($abilities)
-                && in_array($ability, $abilities, true);
+                && in_array($ability, $abilities, true)
+                && in_array(
+                    $ability,
+                    Abilities::getAbilities($this),
+                    true
+                );
         } catch (JWTException $exception) {
             return false;
         }
     }
+    
 }
