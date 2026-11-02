@@ -17,7 +17,7 @@ trait ApiResponses
     }
 
     /**
-     * Return a success response with the specified HTTP status.
+     * Return a successful response with the specified status.
      */
     protected function success(
         string $message,
@@ -32,20 +32,38 @@ trait ApiResponses
     }
 
     /**
-     * Return an error response with the specified HTTP status.
+     * Return errors in a consistent structure.
      */
     protected function error(
-        string $message,
-        int $statusCode
+        string|array $errors = [],
+        ?int $statusCode = null
     ): JsonResponse {
+        $status = $statusCode
+            ?? (is_array($errors)
+                ? ($errors[0]['status'] ?? 500)
+                : 400);
+
+        if ($status < 400 || $status > 599) {
+            $status = 500;
+        }
+
+        if (is_string($errors)) {
+            $errors = [
+                [
+                    'status' => $status,
+                    'message' => $errors,
+                    'source' => '',
+                ],
+            ];
+        }
+
         return response()->json([
-            'message' => $message,
-            'status' => $statusCode,
-        ], $statusCode);
+            'errors' => $errors,
+        ], $status);
     }
 
     /**
-     * Return a response when the user is not authorized.
+     * Return an authorization failure response.
      */
     protected function notAuthorized(string $message): JsonResponse
     {
