@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Filters\V1\CaretakerFilter;
 
+/**
+     * @group Caretakers
+     *
+     * View accessible caretaker summaries.
+     */
 class CaretakerController extends APIController
 {
     /**

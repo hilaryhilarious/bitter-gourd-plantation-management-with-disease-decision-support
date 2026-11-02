@@ -14,10 +14,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
+/**
+* @group Authentication
+ *
+ * Register caretaker accounts, log in, refresh tokens, and log out.
+ */ 
 class AuthController extends Controller
 {
     use ApiResponses;
-
+    
+    /**
+    * Register a caretaker.
+    *
+    * Creates an active caretaker account and returns a JWT.
+    * Role and abilities are assigned by the server.
+    *
+    * @unauthenticated
+    */
     public function register(
         RegisterUserRequest $request ): JsonResponse {
             $data = $request->validated();
@@ -52,6 +65,13 @@ class AuthController extends Controller
         );
     }
 
+    /**
+    * Log in.
+    *
+    * Returns a JWT for an active account.
+    *
+    * @unauthenticated
+    */
     public function login(
         LoginUserRequest $request
     ): JsonResponse {
@@ -72,6 +92,9 @@ class AuthController extends Controller
         );
     }
 
+    /**
+     * Get the authenticated account.
+     */
     public function me(): JsonResponse
     {
         /** @var User|null $user */
@@ -112,6 +135,11 @@ class AuthController extends Controller
         );
     }
 
+    /**
+     * Log out.
+     *
+     * Invalidates the current token.
+     */
     public function logout(): JsonResponse
     {
         Auth::guard('api')->logout();

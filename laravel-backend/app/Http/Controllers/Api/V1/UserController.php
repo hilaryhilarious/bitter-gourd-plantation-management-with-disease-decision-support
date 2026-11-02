@@ -11,10 +11,27 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @group User Management
+ *
+ * Owners can view accounts and manage caretaker accounts.
+ */
+
 class UserController extends APIController
 {
     /**
-     * Display a listing of the resource.
+     * List user accounts.
+     *
+     * Owner-only endpoint.
+     *
+     * @queryParam id string One ID or comma-separated IDs. Example: 1,2
+     * @queryParam name string Filter by name. Example: *Demo*
+     * @queryParam email string Filter by email. Example: *@example.com
+     * @queryParam createdAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam updatedAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam sort string Sort by id, name, email, createdAt, or updatedAt. Example: name
+     * @queryParam include string Include plantations. Example: plantations
+     * @queryParam page integer The page number. Example: 1
      */
     public function index(CaretakerFilter $filters)
     {
@@ -95,7 +112,10 @@ class UserController extends APIController
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Delete a caretaker account.
+     *
+     * Owner-only endpoint. Marks the account inactive and soft deletes it.
+     * Related plantation records remain stored.
      */
     public function destroy(User $user)
     {

@@ -13,10 +13,26 @@ use App\Http\Requests\Api\V1\StorePlantationRequest;
 use Illuminate\Database\QueryException;
 use App\Http\Requests\Api\V1\ReplacePlantationRequest;
 use App\Http\Requests\Api\V1\UpdatePlantationRequest;
+
+/**
+ * * @group Plantations
+*
+* Manage plantations accessible to the authenticated owner or caretaker.
+*/
 class PlantationController extends APIController
 {
     /**
-     * Display a listing of the resource.
+     * List plantations.
+     *
+     * Owners can view all plantations. Caretakers see their own plantations.
+     *
+     * @queryParam status string Filter by one or more statuses. Example: active,completed
+     * @queryParam plantationName string Filter by name. Use * as a wildcard. Example: *DEMO*
+     * @queryParam createdAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam updatedAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam sort string Sort by plantationName, status, areaSqm, plantingDate, expectedHarvestDate, createdAt, updatedAt, or id. Prefix with - for descending. Example: -createdAt
+     * @queryParam include string Include caretaker details. Example: caretaker
+     * @queryParam page integer The page number. Example: 1
      */
     public function index(Request $request,  PlantationFilter $filters): AnonymousResourceCollection
     {
@@ -57,7 +73,11 @@ class PlantationController extends APIController
     }
 
     /**
-     * Display the specified resource.
+     * Get a plantation.
+     *
+     * Returns a plantation accessible to the authenticated account.
+     *
+     * @queryParam include string Include caretaker details. Example: caretaker
      */
     public function show(Request $request,Plantation $plantation): PlantationResource 
     {
@@ -79,7 +99,10 @@ class PlantationController extends APIController
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update a plantation.
+     *
+     * PATCH changes only submitted fields.
+     * Caretakers cannot submit caretaker reassignment.
      */
     public function update(
         UpdatePlantationRequest $request,
@@ -97,7 +120,10 @@ class PlantationController extends APIController
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Delete a plantation.
+     *
+     * Requires permission to delete the specified plantation.
+     * Deletion is rejected when related records prevent removal.
      */
     public function destroy(Plantation $plantation)
     {
@@ -124,7 +150,9 @@ class PlantationController extends APIController
     }
 
     /**
-     * Replace the specified resource in storage.
+     * Replace a plantation.
+     *
+     * PUT requires every editable field, including nullable fields.
      */
     public function replace(
         ReplacePlantationRequest $request,

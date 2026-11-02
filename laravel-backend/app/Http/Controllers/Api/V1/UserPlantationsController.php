@@ -12,10 +12,25 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
+/**
+ * @group User Plantations
+ *
+ * Manage plantations belonging to the caretaker specified in the URL.
+ */
 class UserPlantationsController extends APIController
 {
     /**
-     * Display a listing of the resource.
+     * List a caretaker's plantations.
+     *
+     * Supports the same filters and sorting as the main plantation list.
+     *
+     * @queryParam status string Filter by status. Example: active
+     * @queryParam plantationName string Filter by name. Example: *DEMO*
+     * @queryParam createdAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam updatedAt string A date or inclusive date range. Example: 2026-11-01,2026-11-30
+     * @queryParam sort string Sort fields; prefix with - for descending. Example: -createdAt
+     * @queryParam include string Include caretaker details. Example: caretaker
+     * @queryParam page integer The page number. Example: 1
      */
     public function index(
         Request $request,
@@ -45,7 +60,10 @@ class UserPlantationsController extends APIController
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Create a plantation for a caretaker.
+     *
+     * The caretaker ID comes from the URL.
+     * The body must still provide the crop variety relationship.
      */
     public function store(
         StorePlantationRequest $request,

@@ -1,0 +1,504 @@
+name: Endpoints
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/plantations
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List plantations.'
+      description: 'Owners can view all plantations. Caretakers see their own plantations.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      status:
+        custom: []
+        name: status
+        description: 'Filter by one or more statuses.'
+        required: false
+        example: 'active,completed'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      plantationName:
+        custom: []
+        name: plantationName
+        description: 'Filter by name. Use * as a wildcard.'
+        required: false
+        example: '*DEMO*'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      createdAt:
+        custom: []
+        name: createdAt
+        description: 'A date or inclusive date range.'
+        required: false
+        example: '2026-11-01,2026-11-30'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      updatedAt:
+        custom: []
+        name: updatedAt
+        description: 'A date or inclusive date range.'
+        required: false
+        example: '2026-11-01,2026-11-30'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'Sort by plantationName, status, areaSqm, plantingDate, expectedHarvestDate, createdAt, updatedAt, or id. Prefix with - for descending.'
+        required: false
+        example: '-createdAt'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      include:
+        custom: []
+        name: include
+        description: 'Include caretaker details.'
+        required: false
+        example: caretaker
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'The page number.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      status: 'active,completed'
+      plantationName: '*DEMO*'
+      createdAt: '2026-11-01,2026-11-30'
+      updatedAt: '2026-11-01,2026-11-30'
+      sort: '-createdAt'
+      include: caretaker
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"errors":[{"status":401,"message":"Unauthenticated.","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/plantations
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Store a newly created resource in storage.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      data:
+        custom: []
+        name: data
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.type:
+        custom: []
+        name: data.type
+        description: 'The resource type.'
+        required: true
+        example: plantation
+        type: string
+        enumValues:
+          - plantation
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.attributes:
+        custom: []
+        name: data.attributes
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.attributes.plantationName:
+        custom: []
+        name: data.attributes.plantationName
+        description: 'The plantation name, up to 150 characters. Must not be greater than 150 characters.'
+        required: true
+        example: 'DEMO Ampalaya Plot'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.attributes.locationDescription:
+        custom: []
+        name: data.attributes.locationDescription
+        description: 'The plantation location; may be null.'
+        required: false
+        example: 'Demo plot in Gloria'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      data.attributes.areaSqm:
+        custom: []
+        name: data.attributes.areaSqm
+        description: 'Area in square metres; greater than zero. Must not be greater than 9999999999.99.'
+        required: true
+        example: 250.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.attributes.plantingDate:
+        custom: []
+        name: data.attributes.plantingDate
+        description: 'Planting date in YYYY-MM-DD format. Must be a valid date in the format <code>Y-m-d</code>.'
+        required: true
+        example: '2026-11-02'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.attributes.expectedHarvestDate:
+        custom: []
+        name: data.attributes.expectedHarvestDate
+        description: 'Expected harvest date; may be null. Must be a valid date in the format <code>Y-m-d</code>. Must be a date after or equal to <code>data.attributes.plantingDate</code>.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      data.attributes.status:
+        custom: []
+        name: data.attributes.status
+        description: 'active, completed, or archived.'
+        required: true
+        example: active
+        type: string
+        enumValues:
+          - active
+          - completed
+          - archived
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships:
+        custom: []
+        name: data.relationships
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.caretaker:
+        custom: []
+        name: data.relationships.caretaker
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.caretaker.data:
+        custom: []
+        name: data.relationships.caretaker.data
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.caretaker.data.type:
+        custom: []
+        name: data.relationships.caretaker.data.type
+        description: 'The caretaker resource type.'
+        required: true
+        example: user
+        type: string
+        enumValues:
+          - user
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.caretaker.data.id:
+        custom: []
+        name: data.relationships.caretaker.data.id
+        description: 'An active, non-deleted caretaker ID. Must match an existing stored value.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.variety:
+        custom: []
+        name: data.relationships.variety
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.variety.data:
+        custom: []
+        name: data.relationships.variety.data
+        description: ''
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.variety.data.type:
+        custom: []
+        name: data.relationships.variety.data.type
+        description: 'The crop variety resource type.'
+        required: true
+        example: cropVariety
+        type: string
+        enumValues:
+          - cropVariety
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      data.relationships.variety.data.id:
+        custom: []
+        name: data.relationships.variety.data.id
+        description: 'An existing crop variety ID. Must match an existing stored value.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      data:
+        type: plantation
+        attributes:
+          plantationName: 'DEMO Ampalaya Plot'
+          locationDescription: 'Demo plot in Gloria'
+          areaSqm: 250.0
+          plantingDate: '2026-11-02'
+          status: active
+        relationships:
+          caretaker:
+            data:
+              type: user
+              id: 1
+          variety:
+            data:
+              type: cropVariety
+              id: 1
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/plantations/{plantation_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get a plantation.'
+      description: 'Returns a plantation accessible to the authenticated account.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      plantation_id:
+        custom: []
+        name: plantation_id
+        description: 'The ID of the plantation.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      plantation_id: 1
+    queryParameters:
+      include:
+        custom: []
+        name: include
+        description: 'Include caretaker details.'
+        required: false
+        example: caretaker
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      include: caretaker
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"errors":[{"status":401,"message":"Unauthenticated.","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/plantations/{plantation_id}'
+    metadata:
+      custom: []
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Delete a plantation.'
+      description: |-
+        Requires permission to delete the specified plantation.
+        Deletion is rejected when related records prevent removal.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      plantation_id:
+        custom: []
+        name: plantation_id
+        description: 'The ID of the plantation.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      plantation_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

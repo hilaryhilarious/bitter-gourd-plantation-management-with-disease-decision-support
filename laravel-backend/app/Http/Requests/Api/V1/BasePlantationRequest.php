@@ -76,4 +76,73 @@ class BasePlantationRequest extends FormRequest
                 'The expected harvest date must be on or after the planting date.',
         ];
     }
+
+    /**
+     * Describe body parameters for API documentation.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        $parameters = [
+            'data.type' => [
+                'description' => 'The resource type.',
+                'example' => 'plantation',
+            ],
+
+            'data.attributes.plantationName' => [
+                'description' => 'The plantation name, up to 150 characters.',
+                'example' => 'DEMO Ampalaya Plot',
+            ],
+
+            'data.attributes.locationDescription' => [
+                'description' => 'The plantation location; may be null.',
+                'example' => 'Demo plot in Gloria',
+            ],
+
+            'data.attributes.areaSqm' => [
+                'description' => 'Area in square metres; greater than zero.',
+                'example' => 250,
+            ],
+
+            'data.attributes.plantingDate' => [
+                'description' => 'Planting date in YYYY-MM-DD format.',
+                'example' => '2026-11-02',
+            ],
+
+            'data.attributes.expectedHarvestDate' => [
+                'description' => 'Expected harvest date; may be null.',
+                'example' => null,
+            ],
+
+            'data.attributes.status' => [
+                'description' => 'active, completed, or archived.',
+                'example' => 'active',
+            ],
+
+            'data.relationships.variety.data.type' => [
+                'description' => 'The crop variety resource type.',
+                'example' => 'cropVariety',
+            ],
+
+            'data.relationships.variety.data.id' => [
+                'description' => 'An existing crop variety ID.',
+                'example' => 1,
+            ],
+        ];
+
+        if (! $this->routeIs('users.plantations.store')) {
+            $parameters['data.relationships.caretaker.data.type'] = [
+                'description' => 'The caretaker resource type.',
+                'example' => 'user',
+            ];
+
+            $parameters['data.relationships.caretaker.data.id'] = [
+                'description' => 'An active, non-deleted caretaker ID.',
+                'example' => 1,
+            ];
+        }
+
+        return $parameters;
+    }
 }
