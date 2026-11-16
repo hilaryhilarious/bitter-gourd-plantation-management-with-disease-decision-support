@@ -45,8 +45,8 @@ class PlantingBatchController extends APIController
             ->findOrFail($batch);
     }
 
-    
-    private function validatedData(Request $request,bool $update = false): array 
+
+    private function validatedData(Request $request,bool $update = false): array
     {
         $required = $update ? 'sometimes' : 'required';
 
@@ -70,7 +70,7 @@ class PlantingBatchController extends APIController
             'notes' => ['sometimes', 'nullable', 'string'],
         ]);
     }
-  
+
     private function validateBatchRules(array $data): void
     {
         $errors = [];
