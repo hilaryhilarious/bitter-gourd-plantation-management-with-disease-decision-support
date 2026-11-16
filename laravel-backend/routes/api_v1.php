@@ -18,6 +18,9 @@ use App\Http\Controllers\Api\V1\OwnerAnalyticsController;
 use App\Http\Controllers\Api\V1\CropVarietyController;
 use App\Http\Controllers\Api\V1\MonitoringRecordsController;
 use App\Http\Controllers\Api\V1\PlantingBatchController;
+use App\Http\Controllers\Api\V1\PlantPopulationRecordController;
+use App\Http\Controllers\Api\V1\PlantReplacementRecordController;
+
 
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
@@ -243,4 +246,22 @@ Route::middleware([
     // Planting batch management
     Route::apiResource('plantations.batches', PlantingBatchController::class)
     ->parameters(['batches' => 'batch',])->only(['index', 'store', 'show', 'update', 'destroy',]);
+
+    // Plant population monitoring
+    Route::apiResource(
+        'plantations.batches.population-records',
+        PlantPopulationRecordController::class
+    )->parameters([
+        'batches' => 'batch',
+        'population-records' => 'populationRecord',
+    ])->only(['index', 'store', 'show']);
+
+    // Plant replacement tracking
+    Route::apiResource(
+        'plantations.batches.replacement-records',
+        PlantReplacementRecordController::class
+    )->parameters([
+        'batches' => 'batch',
+        'replacement-records' => 'replacementRecord',
+    ])->only(['index', 'store', 'show']);
 });
