@@ -65,4 +65,13 @@ class PlantingBatch extends Model
             'batch_id'
         );
     }
+
+    public function harvests(): HasMany
+    {
+        return $this->hasMany(
+            Harvest::class,
+            'batch_id',
+            'batch_id'
+        );
+    }
 }
