@@ -1,0 +1,23 @@
+/* Scoped navigation additions; dashboard colors and data remain intact. */
+.app-shell.gd-portal .gd-record-group{position:relative;flex:none;}
+.app-shell.gd-portal .gd-record-trigger{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:12px 20px;border:1px solid transparent;border-radius:10px;background:transparent;color:#244a37;font:500 13px/1.45 Inter,Arial,sans-serif;text-align:left;cursor:pointer;}
+.app-shell.gd-portal .gd-record-trigger.active{background:linear-gradient(100deg,#d9f2df,#e9f7e6);color:#105734;font-weight:700;}
+.app-shell.gd-portal .gd-record-trigger:hover{background:#eff7ef;}
+.gd-portal .gd-record-chevron{margin-left:auto;transition:transform .15s;font-size:18px;}
+.gd-portal .gd-record-chevron.is-open{transform:rotate(180deg);}
+.gd-portal .gd-record-submenu[hidden]{display:none!important;}
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu{margin:5px 10px 8px 30px;padding-left:10px;border-left:1px solid #d9e7dd;}
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu a{min-height:35px;padding:8px 10px;gap:9px;font-size:12px;border-radius:7px;}
+.gd-portal .gd-submenu-dot{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#abc4b1;}
+.gd-portal .active .gd-submenu-dot{background:#137346;}
+.gd-portal .gd-flyout-heading{display:none;}
+.gd-portal .gd-leaf-upload{margin-bottom:18px;}
+.gd-portal .gd-leaf-upload form{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.gd-portal .gd-leaf-preview{width:130px;height:110px;object-fit:contain;border:1px solid #d9e7dd;border-radius:10px;}
+@media(min-width:901px){
+.app-shell.gd-portal.sidebar-collapsed .gd-sidebar{overflow:visible;}
+.app-shell.gd-portal.sidebar-collapsed .gd-record-trigger{justify-content:center;padding:12px 0;}
+.gd-portal.sidebar-collapsed .gd-record-chevron{display:none;}
+.app-shell.gd-portal.sidebar-collapsed .gd-sidebar nav .gd-record-submenu{position:absolute;left:calc(100% + 10px);top:0;width:214px;margin:0;padding:8px;background:white;border:1px solid #d9e7dd;border-radius:12px;box-shadow:0 12px 32px #123c2d20;z-index:100;}
+.gd-portal.sidebar-collapsed .gd-flyout-heading{display:block;padding:8px 10px;color:#587361;font-size:11px;font-weight:700;}
+}

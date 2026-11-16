@@ -1,0 +1,118 @@
+/* Restore dark green sidebar */
+.app-shell.gd-portal .gd-sidebar {
+  background: #113e2d;
+  color: #e0eee5;
+}
+
+.app-shell.gd-portal .gd-sidebar .gd-brand,
+.app-shell.gd-portal .gd-sidebar .gd-profile-name strong,
+.app-shell.gd-portal .gd-sidebar .gd-logout,
+.app-shell.gd-portal .gd-sidebar .gd-sidebar-toggle {
+  color: #fff;
+}
+
+.app-shell.gd-portal .gd-sidebar nav a,
+.app-shell.gd-portal .gd-sidebar .gd-record-trigger {
+  color: #d6e9dd;
+}
+
+.app-shell.gd-portal .gd-sidebar nav a.active,
+.app-shell.gd-portal .gd-sidebar .gd-record-trigger.active {
+  background: #246c49;
+  color: #fff;
+}
+
+/* Remove submenu dots and vertical line */
+.app-shell.gd-portal .gd-submenu-dot {
+  display: none;
+}
+
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu {
+  border-left: 0;
+}
+
+/* Keep dashboard cards aligned */
+.app-shell.gd-portal .gd-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.app-shell.gd-portal .gd-main-charts,
+.app-shell.gd-portal .gd-secondary-charts {
+  display: contents;
+}
+
+.app-shell.gd-portal .gd-dashboard > .gd-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  justify-self: stretch;
+  align-self: stretch;
+}
+
+.app-shell.gd-portal .fc-classifications {
+  grid-column: 1;
+  grid-row: 4;
+}
+
+.app-shell.gd-portal .fc-attention {
+  grid-column: 2;
+  grid-row: 4;
+}
+
+.app-shell.gd-portal .fc-harvest {
+  grid-column: 1;
+  grid-row: 5;
+}
+
+.app-shell.gd-portal .fc-activities {
+  grid-column: 2;
+  grid-row: 5;
+}
+
+.app-shell.gd-portal .gd-recent {
+  grid-column: 1 / -1;
+  grid-row: 6;
+}
+
+@media (max-width: 900px) {
+  .app-shell.gd-portal .gd-dashboard {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Force the sidebar to use the dark green theme */
+html body #root .app-shell.gd-portal aside.gd-sidebar {
+  background: #113e2d !important;
+  color: #e0eee5 !important;
+}
+
+html body #root .gd-sidebar .gd-brand,
+html body #root .gd-sidebar .gd-sidebar-toggle,
+html body #root .gd-sidebar .gd-sidebar-close,
+html body #root .gd-sidebar .gd-logout,
+html body #root .gd-sidebar .gd-profile-name strong {
+  color: #fff !important;
+}
+
+html body #root .gd-sidebar nav a,
+html body #root .gd-sidebar .gd-record-trigger {
+  color: #d6e9dd !important;
+}
+
+html body #root .gd-sidebar nav a.active {
+  background: #246c49 !important;
+  color: #fff !important;
+}
+
+html body #root .gd-sidebar .gd-submenu-dot {
+  display: none !important;
+}
+
+html body #root .gd-sidebar nav .gd-record-submenu {
+  border-left: none !important;
+}

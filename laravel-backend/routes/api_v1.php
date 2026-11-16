@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\V1\GuidanceController;
 use App\Http\Controllers\Api\V1\PlantationAdvisorController;
 use App\Http\Controllers\Api\V1\ClassificationController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\OwnerAnalyticsController;
+use App\Http\Controllers\Api\V1\CropVarietyController;
+use App\Http\Controllers\Api\V1\MonitoringRecordsController;
 
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
@@ -27,6 +30,19 @@ Route::prefix('auth')->group(function () {
         'login',
     ])->middleware('throttle:6,1');
 });
+
+Route::get('owner-analytics', OwnerAnalyticsController::class)
+    ->name('owner-analytics.show');
+    
+Route::get('crop-varieties', CropVarietyController::class)
+    ->name('crop-varieties.index');
+
+Route::get(
+    'plantations/{plantation}/classifications/{classification}/guidance',
+    [ClassificationController::class, 'guidance']
+)
+    ->scopeBindings()
+    ->name('plantations.classifications.guidance');
 
 // Authenticated, active-account endpoints.
 Route::middleware([
@@ -49,6 +65,9 @@ Route::middleware([
             'logout', 
         ]);
     });
+
+    Route::get('monitoring/records', MonitoringRecordsController::class)
+    ->name('monitoring.records.index');
 
     // Must precede plantations/{plantation}.
     Route::get('plantations/trash', [PlantationController::class, 'trash'])

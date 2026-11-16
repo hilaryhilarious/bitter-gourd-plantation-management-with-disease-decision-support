@@ -1,0 +1,31 @@
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+**/node_modules/
+**/vendor/
+**/.venv/
+**/venv/
+
+# Frontend builds
+**/dist/
+**/build/
+
+# Python generated files
+**/__pycache__/
+**/*.pyc
+
+# Local backups and archives
+*.zip
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
+

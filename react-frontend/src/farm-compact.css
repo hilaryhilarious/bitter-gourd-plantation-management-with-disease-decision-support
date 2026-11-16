@@ -1,0 +1,40 @@
+/* Compact farm workspace based on the approved reference. */
+.app-shell.gd-portal{--gd-ink:#133d2c;--gd-green:#167346;background:#f3f6f0;font-family:Arial,sans-serif}
+.app-shell.gd-portal .gd-sidebar{width:224px;background:#113e2d;border:0;color:#d5e9dc;padding:18px 10px;height:100dvh}
+.gd-portal .gd-workspace{margin-left:224px}
+.app-shell.gd-portal .gd-sidebar .gd-brand{color:white;font-size:20px;letter-spacing:-.5px}
+.app-shell.gd-portal .gd-sidebar :is(.gd-sidebar-toggle,.gd-sidebar-close){color:#d5ebdc}
+.app-shell.gd-portal .gd-sidebar nav{margin:25px 0 18px;gap:3px}
+.app-shell.gd-portal .gd-sidebar nav>a,.app-shell.gd-portal .gd-sidebar .gd-record-trigger{color:#d4e6d9;min-height:40px;padding:10px 12px;font-size:12px;gap:10px;border-radius:7px}
+.app-shell.gd-portal .gd-sidebar nav>a.active,.app-shell.gd-portal .gd-sidebar .gd-record-trigger.active{background:#216b49;color:white}
+.app-shell.gd-portal .gd-sidebar nav a:hover,.app-shell.gd-portal .gd-sidebar .gd-record-trigger:hover{background:#1b563d;color:white}
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu{margin-left:22px;padding-left:8px;border-color:#397056}
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu a{color:#c2ddcb;font-size:11px;min-height:31px;padding:7px 8px}
+.app-shell.gd-portal .gd-sidebar nav .gd-record-submenu a.active{color:white;background:#236c49}
+.gd-portal .gd-sidebar-bottom{border-top:1px solid #ffffff24;padding:16px 9px 0}
+.app-shell.gd-portal .gd-sidebar .gd-profile-name strong,.app-shell.gd-portal .gd-sidebar .gd-logout{color:#fff}
+.app-shell.gd-portal .gd-sidebar .gd-profile-name small{color:#b1d3bf}
+.gd-portal .gd-avatar{background:#7bd5a6;color:#12492e}
+.gd-portal .gd-topbar{height:52px;background:#f9fbf7;padding:0 24px}
+.app-shell.gd-portal #main-content.gd-content{padding:24px;max-width:1550px}
+.gd-portal .gd-dashboard-heading{margin-bottom:20px;gap:12px}
+.app-shell.gd-portal .gd-dashboard h1{font-size:27px;letter-spacing:-.6px}
+.gd-portal .gd-dashboard-heading p{font-size:12px;color:#7b8b7f}
+.gd-portal .gd-button{font-size:11px;min-height:35px;padding:8px 12px;border-radius:7px}
+.gd-portal .gd-select{min-height:35px;border-radius:7px}.gd-portal .gd-select select{min-height:33px;font-size:11px}
+.gd-portal .gd-dashboard-controls{gap:7px}.gd-portal .gd-primary{background:#147346;border-color:#147346}
+.fc-alert{display:flex;align-items:center;gap:12px;background:#fff2e8;border:1px solid #f2d5bf;border-radius:10px;padding:14px 16px;margin-bottom:18px;color:#9e3f17}
+.fc-alert>div{flex:1}.fc-alert strong{display:block;font-size:12px}.fc-alert small{display:block;font-size:10px;color:#94725b;margin-top:4px}.fc-alert>a{background:#b54513;color:white;padding:9px 12px;border-radius:7px;font-size:11px;text-decoration:none;white-space:nowrap}
+.gd-portal .gd-kpis{gap:12px;margin-bottom:18px}.gd-portal .gd-kpi{position:relative;display:block;background:white;padding:18px;min-height:118px;border-radius:11px;border-color:#e0e8df}.gd-portal .gd-kpi-icon{position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:7px;background:#e5f3e9}.gd-portal .gd-kpi-icon i{font-size:15px!important}.app-shell.gd-portal .gd-kpi h2{padding-right:24px;font-size:11px;margin-bottom:13px}.gd-portal .gd-kpi strong{font-size:30px}.gd-portal .gd-kpi small{font-size:10px;line-height:1.5;margin-top:7px}
+.gd-portal .gd-dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.gd-portal .gd-dashboard>:is(.gd-dashboard-heading,.fc-alert,.gd-kpis,.gd-error,.gd-loading,.gd-recent,.gd-dashboard-note){grid-column:1/-1;margin-bottom:0}
+.gd-portal .gd-main-charts,.gd-portal .gd-secondary-charts{display:contents}
+.gd-portal .fc-classifications{grid-column:1;grid-row:4}.gd-portal .fc-attention{grid-column:2;grid-row:4}.gd-portal .fc-harvest{grid-column:1;grid-row:5}.gd-portal .fc-activities{grid-column:2;grid-row:5}
+.gd-portal .gd-card{padding:20px;background:#fff;border:1px solid #e0e8df;border-radius:13px}.app-shell.gd-portal .gd-card h2{font-size:17px;letter-spacing:-.3px}.gd-portal .gd-card-heading{margin-bottom:15px}
+.gd-portal .gd-classification{min-height:185px;gap:22px}.gd-portal .gd-donut{width:150px;height:150px;flex-basis:150px}.gd-portal .gd-donut>div{width:106px;height:106px}.gd-portal .gd-donut strong{font-size:29px}.gd-portal .gd-legend{gap:17px}.gd-portal .gd-legend li{font-size:11px}.gd-portal .gd-caption{font-size:10px}
+.gd-portal .gd-attention{display:grid;gap:10px;margin:0;padding:0;list-style:none}.gd-portal .gd-attention li{background:#f6f9f4;border:1px solid #e4ece2;border-radius:8px;padding:13px 10px;font-size:11px}.gd-portal .gd-attention li>a{font-size:10px}
+.fc-no-harvest{display:flex;align-items:center;gap:12px;background:#f7faf6;border:1px solid #e3ece1;border-radius:9px;padding:16px;color:#2c6946;flex-wrap:wrap}.fc-no-harvest>div{flex:1;min-width:120px}.fc-no-harvest strong{font-size:11px}.fc-no-harvest p{font-size:10px;color:#778c7c;margin:5px 0 0}.fc-no-harvest>a{font-size:10px}.gd-portal .gd-progress{height:22px;margin:25px 0 15px}.gd-portal .gd-status-legend{font-size:10px;gap:12px}.gd-portal .gd-record-link{font-size:10px}
+@media(min-width:901px){.app-shell.gd-portal.sidebar-collapsed .gd-sidebar{width:76px}.gd-portal.sidebar-collapsed .gd-workspace{margin-left:76px}.app-shell.gd-portal.sidebar-collapsed .gd-sidebar .gd-record-submenu{background:#154c35;border-color:#36664b}.gd-portal.sidebar-collapsed .gd-flyout-heading{color:#c2ddcb}}
+@media(max-width:1100px){.gd-portal .gd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gd-portal .gd-dashboard-heading{align-items:flex-start}.gd-portal .gd-classification{gap:15px}}
+@media(max-width:900px){.app-shell.gd-portal .gd-sidebar{width:250px}.gd-portal .gd-workspace{margin-left:0}.gd-portal .gd-dashboard{display:flex;flex-direction:column}.gd-portal .gd-dashboard-heading{order:0}.gd-portal .fc-alert{order:1}.gd-portal .gd-kpis{order:2}.gd-portal .fc-classifications{order:3}.gd-portal .fc-attention{order:4}.gd-portal .fc-harvest{order:5}.gd-portal .fc-activities{order:6}.gd-portal .gd-recent{order:7}.gd-portal .gd-dashboard-note{order:8}.gd-portal .gd-main-charts,.gd-portal .gd-secondary-charts{display:contents}.fc-alert{flex-wrap:wrap}.fc-alert>div{min-width:160px}}
+@media(prefers-reduced-motion:reduce){.gd-portal *{transition:none!important}}
