@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-                Schema::create('planting_batches', function (Blueprint $table) {
+            Schema::create('planting_batches', function (Blueprint $table) {
             $table->id('batch_id');
 
             $table->foreignId('plantation_id')
@@ -19,10 +19,17 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->string('plot_label', 100);
-            $table->date('planted_at');
-            $table->unsignedInteger('seeds_planted');
-            $table->text('notes')->nullable();
+            $table->date('sown_at')->nullable();
+            $table->date('planted_at')->nullable();
 
+            $table->unsignedInteger('seeds_planted')->default(0);
+            $table->unsignedInteger('initial_transplanted_count')->default(0);
+            $table->unsignedInteger('planting_positions')->nullable();
+
+            $table->decimal('hill_spacing_m', 5, 2)->nullable();
+            $table->decimal('row_spacing_m', 5, 2)->nullable();
+
+            $table->text('notes')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
@@ -37,17 +44,34 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->date('recorded_at');
-            $table->unsignedInteger('germinated_count');
+            $table->unsignedInteger('germinated_count')->nullable();
             $table->unsignedInteger('living_count');
-            $table->unsignedInteger('casualty_count');
-            $table->text('notes')->nullable();
+            $table->unsignedInteger('casualty_count')->default(0);
 
+            $table->text('notes')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
             $table->index(['batch_id', 'recorded_at']);
         });
 
+        Schema::create('plant_replacement_records', function (Blueprint $table) {
+            $table->id('replacement_id');
+
+            $table->foreignId('batch_id')
+                ->constrained('planting_batches', 'batch_id')
+                ->restrictOnDelete();
+
+            $table->date('replaced_at');
+            $table->unsignedInteger('quantity');
+            $table->string('reason', 150)->nullable();
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index(['batch_id', 'replaced_at']);
+        });
     }
 
     /**
@@ -55,6 +79,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('plant_replacement_records');
         Schema::dropIfExists('plant_population_records');
         Schema::dropIfExists('planting_batches');
     }
