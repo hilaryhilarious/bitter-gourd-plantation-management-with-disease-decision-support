@@ -73,4 +73,13 @@ class Plantation extends Model
     ): Builder {
         return $filters->apply($builder);
     }
+
+    public function plantingBatches(): HasMany
+    {
+        return $this->hasMany(
+            PlantingBatch::class,
+            'plantation_id',
+            'plantation_id'
+        );
+    }
 }
