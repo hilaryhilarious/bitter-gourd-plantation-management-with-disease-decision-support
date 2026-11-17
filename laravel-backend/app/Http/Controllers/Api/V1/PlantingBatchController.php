@@ -83,9 +83,8 @@ class PlantingBatchController extends APIController
             $errors['planted_at'] =
                 'Transplant date cannot be earlier than sowing date.';
         }
-
         if (
-            $data['planting_positions'] !== null
+            ($data['planting_positions'] ?? null) !== null
             && ($data['initial_transplanted_count'] ?? 0)
                 > $data['planting_positions']
         ) {
@@ -97,7 +96,6 @@ class PlantingBatchController extends APIController
             throw ValidationException::withMessages($errors);
         }
     }
-
 
     public function index(Request $request, Plantation $plantation)
     {

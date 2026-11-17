@@ -3,29 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Trash2 } from "../components/Icons";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
-import {
-  allPages,
-  api,
-  attrs,
-  label,
-  message,
-  recordId,
-  rows,
-} from "../services/api";
-import {
-  Badge,
-  ConfirmButton,
-  DateText,
-  Empty,
-  ErrorBox,
-  Field,
-  Loading,
-  Modal,
-  Notice,
-  PageTitle,
-  Pagination,
-  PlantationPicker,
-} from "../components/UI";
+import { allPages, api, attrs, label, message, recordId, rows,} from "../services/api";
+import { Badge, ConfirmButton, DateText, Empty, ErrorBox, Field, Loading, Modal, Notice, PageTitle, Pagination, PlantationPicker,} from "../components/UI";
 
 const configs = {
   observations: {
@@ -121,6 +100,8 @@ function RecordForm({ kind, plantation, record, close, saved }) {
     ),
   );
   const [types, setTypes] = useState([]);
+  const [harvestBatches, setHarvestBatches] = useState([]);
+  const [batchLoading, setBatchLoading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -137,6 +118,27 @@ function RecordForm({ kind, plantation, record, close, saved }) {
       live = false;
     };
   }, [kind]);
+  useEffect(() => {
+    if (kind !== "harvests" || !plantation) return;
+
+    let active = true;
+    setBatchLoading(true);
+
+    allPages(`plantations/${plantation}/batches`)
+      .then((data) => {
+        if (active) setHarvestBatches(data);
+      })
+      .catch((err) => {
+        if (active) setError(message(err));
+      })
+      .finally(() => {
+        if (active) setBatchLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [kind, plantation]);
   return (
     <Modal
       title={`${record ? "Edit" : "New"} ${config.singular}`}
@@ -162,6 +164,13 @@ function RecordForm({ kind, plantation, record, close, saved }) {
           }
           if (kind === "activities" && attributes.status !== "completed")
             attributes.completedAt = null;
+          if (kind === "harvests") {
+            const selectedBatchId = values.batchId ?? a.batchId ?? "";
+
+            attributes.batchId = selectedBatchId
+              ? Number(selectedBatchId)
+              : null;
+          }
           try {
             const payload = { data: { type: config.singular, attributes } };
             const path = `plantations/${plantation}/${kind}`;
@@ -176,6 +185,35 @@ function RecordForm({ kind, plantation, record, close, saved }) {
         }}
       >
         <div className="form-grid">
+          {kind === "harvests" && (
+            <Field
+              label="Planting batch"
+              hint="Optional. Existing harvests can remain unassigned."
+            >
+              <select
+                value={values.batchId ?? a.batchId ?? ""}
+                disabled={batchLoading || busy}
+                onChange={(e) =>
+                  setValues({
+                    ...values,
+                    batchId: e.target.value,
+                  })
+                }
+              >
+                <option value="">Unassigned harvest</option>
+
+                {harvestBatches.map((batch) => (
+                  <option
+                    key={recordId(batch)}
+                    value={recordId(batch)}
+                  >
+                    {attrs(batch).plot_label ||
+                      `Batch ${recordId(batch)}`}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           {config.fields.map(([key, title, type, required]) => (
             <Field
               key={key}
@@ -424,7 +462,11 @@ export default function Records({ kind }) {
               <Empty title={`No ${trash ? "deleted " : ""}${kind} yet`} />
             ))
           )}
-          <Pagination meta={state.data?.meta} page={page} setPage={setPage} />
+          <Pagination
+            meta={state.data?.meta ?? state.data}
+            page={page}
+            setPage={setPage}
+          />
         </section>
       ) : (
         <Empty title="Choose a plantation">
