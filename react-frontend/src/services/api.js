@@ -36,6 +36,9 @@ export const attrs = (record) => record?.attributes || record || {};
 export const recordId = (record) =>
   String(
     record?.id ??
+      record?.batch_id ??
+      record?.population_record_id ??
+      record?.replacement_id ??
       record?.plantation_id ??
       record?.observation_type_id ??
       record?.activity_type_id ??
@@ -93,13 +96,33 @@ export function label(record) {
     `Record ${recordId(record)}`
   );
 }
+
 export async function allPages(path, options = {}) {
   const result = [];
+
   for (let page = 1; page <= 1000; page += 1) {
-    const payload = body(await api.get(path, { ...options, params: { ...options.params, page } }));
+    const payload = body(
+      await api.get(path, {
+        ...options,
+        params: {
+          ...options.params,
+          page,
+        },
+      })
+    );
+
     result.push(...rows(payload));
-    if (!payload.meta || page >= Number(payload.meta.last_page || 1))
+
+    // Supports JSON:API and plain Laravel pagination.
+    const pagination = payload.meta ?? payload;
+    const lastPage = Number(pagination.last_page ?? 1);
+
+    if (page >= lastPage) {
       return result;
+    }
   }
-  throw new Error("Too many reference records. Please narrow the request.");
+
+  throw new Error(
+    "Too many reference records. Please narrow the request."
+  );
 }

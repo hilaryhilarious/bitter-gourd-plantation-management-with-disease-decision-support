@@ -14,6 +14,9 @@ import OwnerDashboard from "./pages/OwnerDashboard";
 import CaretakersPlantations from "./pages/CaretakersPlantations";
 import PlantationRecords from "./pages/PlantationRecords";
 import Profile from "./pages/Profile";
+import PlantationBatches from "./pages/PlantationBatches";
+import PlantationBatchDetail from "./pages/PlantationBatchDetail";
+
 
 function ProtectedRoute() {
   const { loading, user, owner } = useAuth();
@@ -49,6 +52,8 @@ export default function App() {
           </Route>
           <Route path="plantations" element={<Plantations />} />
           <Route path="plantations/:id" element={<PlantationDetail />} />
+          <Route path="planting-batches" element={<PlantationBatches />} />
+          <Route path="planting-batches/:batchId" element={<PlantationBatchDetail />}/>
           <Route path="classifications" element={<Classifications />} />
           <Route
             path="observations"

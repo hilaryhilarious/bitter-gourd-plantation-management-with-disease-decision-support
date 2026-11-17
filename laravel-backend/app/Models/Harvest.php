@@ -14,6 +14,7 @@ class Harvest extends Model
     protected $primaryKey = 'harvest_id';
 
     protected $fillable = [
+        'batch_id',
         'harvest_date',
         'quantity_kg',
         'notes',
@@ -33,6 +34,15 @@ class Harvest extends Model
             Plantation::class,
             'plantation_id',
             'plantation_id'
+        );
+    }
+
+    public function plantingBatch(): BelongsTo
+    {
+        return $this->belongsTo(
+            PlantingBatch::class,
+            'batch_id',
+            'batch_id'
         );
     }
 }
