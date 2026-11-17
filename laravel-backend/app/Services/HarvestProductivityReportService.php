@@ -17,6 +17,7 @@ class HarvestProductivityReportService
         $firstHarvestDate = (clone $harvests)->min('harvest_date');
         $latestHarvestDate = (clone $harvests)->max('harvest_date');
 
+        // Aggregate harvest records by planting batch.
         $batchTotals = (clone $harvests)
             ->whereNotNull('batch_id')
             ->selectRaw('
@@ -29,31 +30,54 @@ class HarvestProductivityReportService
             ')
             ->groupBy('batch_id')
             ->orderBy('batch_id')
-            ->get();
-
-        $batchIds = $batchTotals->pluck('batch_id');
-
-        $batches = $plantation->plantingBatches()
-            ->whereIn('batch_id', $batchIds)
             ->get()
             ->keyBy('batch_id');
 
-        $batchReports = $batchTotals
-            ->map(function ($row) use ($batches): array {
-                $batch = $batches->get($row->batch_id);
+        // Retrieve ALL planting batches, including batches without harvests.
+        $batches = $plantation->plantingBatches()
+            ->orderBy('batch_id')
+            ->get()
+            ->keyBy('batch_id');
+
+        // Generate a report for every planting batch.
+        $batchReports = $batches->map(
+            function ($batch) use ($batchTotals): array {
+                $row = $batchTotals->get($batch->batch_id);
 
                 return [
+                    'batchId' => (int) $batch->batch_id,
+                    'plotLabel' => $batch->plot_label,
+                    'harvestCount' => (int) ($row->harvest_count ?? 0),
+                    'totalQuantityKg' => $this->formatKg(
+                        $row->total_quantity_kg ?? 0
+                    ),
+                    'averageQuantityKg' => $this->formatKg(
+                        $row->average_quantity_kg ?? 0
+                    ),
+                    'firstHarvestDate' => $row->first_harvest_date ?? null,
+                    'latestHarvestDate' => $row->latest_harvest_date ?? null,
+                ];
+            }
+        );
+
+        // Preserve harvest summaries whose batch is no longer available.
+        $batchTotals->each(function ($row) use ($batchReports, $batches): void {
+            if (!$batches->has($row->batch_id)) {
+                $batchReports->push([
                     'batchId' => (int) $row->batch_id,
-                    'plotLabel' => $batch?->plot_label ?? 'Unavailable batch',
+                    'plotLabel' => 'Unavailable batch',
                     'harvestCount' => (int) $row->harvest_count,
-                    'totalQuantityKg' => $this->formatKg($row->total_quantity_kg),
-                    'averageQuantityKg' => $this->formatKg($row->average_quantity_kg),
+                    'totalQuantityKg' => $this->formatKg(
+                        $row->total_quantity_kg
+                    ),
+                    'averageQuantityKg' => $this->formatKg(
+                        $row->average_quantity_kg
+                    ),
                     'firstHarvestDate' => $row->first_harvest_date,
                     'latestHarvestDate' => $row->latest_harvest_date,
-                ];
-            })
-            ->values()
-            ->all();
+                ]);
+            }
+        });
 
         $unassigned = (clone $harvests)->whereNull('batch_id');
 
@@ -67,7 +91,7 @@ class HarvestProductivityReportService
                 'firstHarvestDate' => $firstHarvestDate,
                 'latestHarvestDate' => $latestHarvestDate,
             ],
-            'batches' => $batchReports,
+            'batches' => $batchReports->values()->all(),
             'unassignedHarvests' => [
                 'harvestCount' => (clone $unassigned)->count(),
                 'totalQuantityKg' => $this->formatKg(
