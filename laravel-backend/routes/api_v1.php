@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\ObservationController;
 use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\HarvestController;
+use App\Http\Controllers\Api\V1\HarvestProductivityReportController;
 use App\Http\Controllers\Api\V1\GuidanceController;
 use App\Http\Controllers\Api\V1\PlantationAdvisorController;
 use App\Http\Controllers\Api\V1\ClassificationController;
@@ -103,6 +104,14 @@ Route::middleware([
     Route::patch('users/{user}/plantations/{plantation}',[UserPlantationsController::class, 'update'])
     ->scopeBindings()
     ->name('users.plantations.update');
+
+    // Harvest productivity reporting
+    Route::get(
+        'plantations/{plantation}/reports/harvest-productivity',
+        HarvestProductivityReportController::class
+    )
+        ->scopeBindings()
+        ->name('plantations.reports.harvest-productivity');
 
     // Owner-only account management, enforced by UserPolicy.
     Route::apiResource('users', UserController::class)
