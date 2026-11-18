@@ -23,8 +23,8 @@ export default function BatchPopulationTable({ rows, plantationId }) {
             <th scope="col">Sowing date</th>
             <th scope="col">Transplant date</th>
             <th scope="col">Initial transplanted</th>
-            <th scope="col">Latest living</th>
-            <th scope="col">Casualties</th>
+            <th scope="col">Observed living</th>
+            <th scope="col">Observed casualties</th>
             <th scope="col">Observed on</th>
             <th scope="col">Total replacements</th>
             <th scope="col">Records</th>

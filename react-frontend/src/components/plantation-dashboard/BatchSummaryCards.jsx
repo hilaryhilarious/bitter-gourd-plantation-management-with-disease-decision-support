@@ -13,11 +13,11 @@ export default function BatchSummaryCards({ totals }) {
     ["Seeds planted", totals.seedsPlanted.toLocaleString()],
     ["Initially transplanted", totals.initialTransplanted.toLocaleString()],
     [
-      "Latest living plants",
+      "Observed living plants",
       living,
       totals.latestLiving !== null && totals.batchesWithoutObservation
-        ? `${totals.batchesWithoutObservation} batch(es) not yet observed`
-        : "Sum of each batch's latest observation",
+        ? `Latest observed counts; ${totals.batchesWithoutObservation} batch(es) not yet observed`
+        : "Sum of each batch's latest observed count",
     ],
     [
       "Replacement seedlings",
