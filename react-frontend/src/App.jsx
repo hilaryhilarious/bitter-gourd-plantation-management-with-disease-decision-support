@@ -16,6 +16,7 @@ import PlantationRecords from "./pages/PlantationRecords";
 import Profile from "./pages/Profile";
 import PlantationBatches from "./pages/PlantationBatches";
 import PlantationBatchDetail from "./pages/PlantationBatchDetail";
+import PlantationBatchDashboard from "./pages/PlantationBatchDashboard";
 
 
 function ProtectedRoute() {
@@ -52,6 +53,7 @@ export default function App() {
           </Route>
           <Route path="plantations" element={<Plantations />} />
           <Route path="plantations/:id" element={<PlantationDetail />} />
+          <Route path="planting-batches/dashboard" element={<PlantationBatchDashboard />} />
           <Route path="planting-batches" element={<PlantationBatches />} />
           <Route path="planting-batches/:batchId" element={<PlantationBatchDetail />}/>
           <Route path="classifications" element={<Classifications />} />
