@@ -84,13 +84,27 @@ class LeafInferenceService
         }
 
         if (in_array($response->status(), [413, 422], true)) {
+            $allowedMessages = [
+                'The image is empty.',
+                'The image must not exceed 5 MB.',
+                'Use a JPEG, PNG, or WebP image.',
+                'The image exceeds 20 megapixels.',
+                'The image is invalid or too large.',
+		'The image was not recognized as a bitter-gourd leaf. Please upload a clear photo of a bitter-gourd leaf.',
+            ];
+
+            $detail = $response->json('detail');
+
+            $message = is_string($detail)
+                && in_array($detail, $allowedMessages, true)
+                    ? $detail
+                    : 'The uploaded image could not be validated.';
+
             throw ValidationException::withMessages([
-                'image' => [
-                    'The image was rejected. Use a valid JPEG, PNG, '
-                    .'or WebP image up to 5 MB and 20 megapixels.',
-                ],
+                'image' => [$message],
             ]);
         }
+
 
         if (! $response->successful()) {
             throw new HttpException(

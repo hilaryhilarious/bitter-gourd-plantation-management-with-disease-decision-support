@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
 from fastapi.security import APIKeyHeader
 from PIL import Image, UnidentifiedImageError
 
-from predict import LeafClassifier, MODEL_PATH
+from predict import LeafClassifier, LeafValidator, MODEL_PATH
 
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -72,6 +72,7 @@ async def lifespan(app: FastAPI):
     if not os.environ.get("AI_SERVICE_KEY", "").strip():
         raise RuntimeError("AI_SERVICE_KEY is missing from .env.")
 
+    app.state.validator = LeafValidator()
     app.state.classifier = LeafClassifier()
     app.state.model_sha256 = hashlib.sha256(
         MODEL_PATH.read_bytes()
@@ -174,6 +175,19 @@ def predict(request: Request, image: UploadFile) -> dict:
 
         # Serialize predictions to limit simultaneous CPU/model usage.
         with prediction_lock:
+            validation = request.app.state.validator.predict(
+                temporary_path
+            )
+
+            if not validation["isBitterGourdLeaf"]:
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        "The image was not recognized as a bitter-gourd leaf. "
+                        "Please upload a clear photo of a bitter-gourd leaf."
+                    ),
+                )
+
             result = request.app.state.classifier.predict(
                 temporary_path
             )

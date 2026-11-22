@@ -1,0 +1,13 @@
+{
+  "version": "leaf-validator-v1",
+  "backbone": "MobileNetV2",
+  "img_size": 224,
+  "threshold": 0.9,
+  "positive_label": "bitter gourd leaf",
+  "test": {
+    "images": 1345,
+    "accuracy": 0.9948,
+    "bitter_gourd_accept_rate": 0.9792,
+    "false_accept_rate": 0.0
+  }
+}
