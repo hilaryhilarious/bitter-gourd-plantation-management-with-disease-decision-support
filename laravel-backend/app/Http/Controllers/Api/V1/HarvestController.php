@@ -30,6 +30,7 @@ class HarvestController extends APIController
         );
 
         $rules = [
+            'batchId' => ['sometimes', 'required','integer',],
             'from' => ['sometimes', 'required', 'date_format:Y-m-d'],
             'to' => ['sometimes', 'required', 'date_format:Y-m-d'],
         ];
@@ -48,6 +49,10 @@ class HarvestController extends APIController
 
         if (isset($data['to'])) {
             $query->where('harvest_date', '<=', $data['to']);
+        }
+
+        if (isset($data['batchId'])) {
+            $query->where('batch_id', $data['batchId']);
         }
 
         return HarvestResource::collection(

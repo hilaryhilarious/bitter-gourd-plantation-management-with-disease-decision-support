@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\ObservationController;
 use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\HarvestController;
+use App\Http\Controllers\Api\V1\HarvestProductivityReportController;
 use App\Http\Controllers\Api\V1\GuidanceController;
 use App\Http\Controllers\Api\V1\PlantationAdvisorController;
 use App\Http\Controllers\Api\V1\ClassificationController;
@@ -17,6 +18,10 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\OwnerAnalyticsController;
 use App\Http\Controllers\Api\V1\CropVarietyController;
 use App\Http\Controllers\Api\V1\MonitoringRecordsController;
+use App\Http\Controllers\Api\V1\PlantingBatchController;
+use App\Http\Controllers\Api\V1\PlantPopulationRecordController;
+use App\Http\Controllers\Api\V1\PlantReplacementRecordController;
+
 
 // Public authentication endpoints.
 Route::prefix('auth')->group(function () {
@@ -33,7 +38,7 @@ Route::prefix('auth')->group(function () {
 
 Route::get('owner-analytics', OwnerAnalyticsController::class)
     ->name('owner-analytics.show');
-    
+
 Route::get('crop-varieties', CropVarietyController::class)
     ->name('crop-varieties.index');
 
@@ -62,7 +67,7 @@ Route::middleware([
 
         Route::post('logout', [
             AuthController::class,
-            'logout', 
+            'logout',
         ]);
     });
 
@@ -99,7 +104,15 @@ Route::middleware([
     Route::patch('users/{user}/plantations/{plantation}',[UserPlantationsController::class, 'update'])
     ->scopeBindings()
     ->name('users.plantations.update');
-        
+
+    // Harvest productivity reporting
+    Route::get(
+        'plantations/{plantation}/reports/harvest-productivity',
+        HarvestProductivityReportController::class
+    )
+        ->scopeBindings()
+        ->name('plantations.reports.harvest-productivity');
+
     // Owner-only account management, enforced by UserPolicy.
     Route::apiResource('users', UserController::class)
         ->only(['index', 'show', 'store', 'destroy']);
@@ -183,7 +196,7 @@ Route::middleware([
         [HarvestController::class, 'restore']
     )->name('plantations.harvests.restore');
 
-    //Guidance routes   
+    //Guidance routes
         // Register before guidance/{guidance}.
     Route::get(
         'guidance/trash',
@@ -237,4 +250,27 @@ Route::middleware([
 
     Route::get('dashboard', DashboardController::class)
         ->name('dashboard.show');
+
+
+    // Planting batch management
+    Route::apiResource('plantations.batches', PlantingBatchController::class)
+    ->parameters(['batches' => 'batch',])->only(['index', 'store', 'show', 'update', 'destroy',]);
+
+    // Plant population monitoring
+    Route::apiResource(
+        'plantations.batches.population-records',
+        PlantPopulationRecordController::class
+    )->parameters([
+        'batches' => 'batch',
+        'population-records' => 'populationRecord',
+    ])->only(['index', 'store', 'show']);
+
+    // Plant replacement tracking
+    Route::apiResource(
+        'plantations.batches.replacement-records',
+        PlantReplacementRecordController::class
+    )->parameters([
+        'batches' => 'batch',
+        'replacement-records' => 'replacementRecord',
+    ])->only(['index', 'store', 'show']);
 });

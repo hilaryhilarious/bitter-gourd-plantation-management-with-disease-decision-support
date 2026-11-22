@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class HarvestRequest extends FormRequest
 {
@@ -76,7 +77,16 @@ class HarvestRequest extends FormRequest
 
             'data.attributes' => [
                 'required',
-                'array:harvestDate,quantityKg,notes',
+                'array:harvestDate,quantityKg,notes,batchId',
+            ],
+
+            'data.attributes.batchId' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                Rule::exists('planting_batches', 'batch_id')
+                    ->where('plantation_id', $this->route('plantation')?->getKey())
+                    ->whereNull('deleted_at'),
             ],
 
             'data.attributes.harvestDate' => [
@@ -107,6 +117,7 @@ class HarvestRequest extends FormRequest
     public function mappedAttributes(): array
     {
         $map = [
+            'batchId' => 'batch_id',
             'harvestDate' => 'harvest_date',
             'quantityKg' => 'quantity_kg',
             'notes' => 'notes',

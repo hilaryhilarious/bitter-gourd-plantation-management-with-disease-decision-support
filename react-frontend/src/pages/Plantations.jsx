@@ -1,39 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ArrowRight,
-  CalendarDays,
-  Leaf,
-  MapPin,
-  Plus,
-  Search,
-  Trash2,
-} from "../components/Icons";
+import { ArrowRight, CalendarDays, Leaf, MapPin, Plus, Search, Trash2,} from "../components/Icons";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
-import {
-  allPages,
-  api,
-  attrs,
-  entity,
-  label,
-  message,
-  recordId,
-  rows,
-} from "../services/api";
-import {
-  Badge,
-  ConfirmButton,
-  DateText,
-  Empty,
-  ErrorBox,
-  Field,
-  Loading,
-  Modal,
-  Notice,
-  PageTitle,
-  Pagination,
-} from "../components/UI";
+import { allPages, api, attrs, entity, label, message, recordId, rows,} from "../services/api";
+import { Badge, ConfirmButton, DateText, Empty, ErrorBox, Field, Loading, Modal, Notice, PageTitle, Pagination,} from "../components/UI";
 
 function PlantationForm({ record, close, saved }) {
   const auth = useAuth();
@@ -463,6 +434,16 @@ export function PlantationDetail() {
                 "advisor",
                 "Maintenance advisor",
                 "Read matching reviewed guidance.",
+              ],
+              [
+                "planting-batches",
+                "Planting batches",
+                "Track seedlings, living plants, replacements, and harvests by batch.",
+              ],
+              [
+                "planting-batches/dashboard",
+                "Batch dashboard",
+                "View batch totals, observed living plants, replacements, and harvest production.",
               ],
             ].map(([path, title, text]) => (
               <Link

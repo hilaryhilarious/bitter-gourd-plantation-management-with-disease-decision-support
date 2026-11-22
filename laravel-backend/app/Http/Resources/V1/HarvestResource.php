@@ -20,6 +20,7 @@ class HarvestResource extends JsonResource
             'id' => $this->getKey(),
 
             'attributes' => [
+                'batchId' => $this->batch_id,
                 'harvestDate' => $this->harvest_date?->toDateString(),
                 'quantityKg' => $this->quantity_kg,
                 'notes' => $this->notes,
@@ -34,6 +35,14 @@ class HarvestResource extends JsonResource
                         'type' => 'plantation',
                         'id' => $this->plantation_id,
                     ],
+                ],
+                'plantingBatch' => [
+                    'data' => $this->batch_id === null
+                        ? null
+                        : [
+                            'type' => 'planting-batch',
+                            'id' => $this->batch_id,
+                        ],
                 ],
             ],
         ];
