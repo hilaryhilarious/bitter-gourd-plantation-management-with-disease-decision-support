@@ -57,7 +57,8 @@ class ClassificationController extends Controller
         $classification = $service->classify(
             $request->user('api'),
             $plantation,
-            $request->file('image')
+            $request->file('image'),
+            $this->language($request)
         );
 
         return (new ClassificationResource($classification))
@@ -183,6 +184,7 @@ class ClassificationController extends Controller
         Classification $classification,
         ClassificationGuidanceService $service
     ): array {
+        $locale = $this->language($request);
         $user = $request->user('api');
 
         if (
@@ -195,18 +197,43 @@ class ClassificationController extends Controller
                 'context' => [
                     'classificationId' => (string) $classification->getKey(),
                     'status' => 'not_authorized',
-                    'message' => 'Your account cannot access guidance.',
+                    'message' => trans('leaf.not_authorized', [], $locale),
                 ],
             ];
         }
 
         try {
-            $result = $service->forClassification($classification);
+            $result = $service->forClassification($classification, $locale);
+            $items = GuidanceResource::collection($result['guidance'])->resolve($request);
+
+            foreach ($items as &$item) {
+                $attributes = &$item['attributes'];
+                $fingerprint = hash('sha256', json_encode([
+                    $item['id'], $attributes['title'], $attributes['guidanceText'],
+                    $attributes['sourceReference'], $attributes['reviewedBy'],
+                    $attributes['reviewedAt'],
+                ], JSON_THROW_ON_ERROR));
+                $attributes['sourceRevision'] = $fingerprint;
+                $translation = $locale === 'fil'
+                    ? config('leaf_guidance.fil.'.$fingerprint)
+                    : null;
+
+                if (is_array($translation)
+                    && is_string($translation['title'] ?? null)
+                    && trim($translation['title']) !== ''
+                    && is_string($translation['guidanceText'] ?? null)
+                    && trim($translation['guidanceText']) !== '') {
+                    $attributes['title'] = $translation['title'];
+                    $attributes['guidanceText'] = $translation['guidanceText'];
+                    $attributes['contentLanguage'] = 'fil';
+                } else {
+                    $attributes['contentLanguage'] = 'source';
+                }
+            }
+            unset($item, $attributes);
 
             return [
-                'data' => GuidanceResource::collection(
-                    $result['guidance']
-                )->resolve($request),
+                'data' => $items,
 
                 'context' => $result['context'],
             ];
@@ -218,13 +245,17 @@ class ClassificationController extends Controller
                 'context' => [
                     'classificationId' => (string) $classification->getKey(),
                     'status' => 'temporarily_unavailable',
-                    'message' => 'The classification was saved, but guidance '
-                        .'is temporarily unavailable. Reopen the result to retry.',
+                    'message' => trans('leaf.temporarily_unavailable', [], $locale),
                 ],
             ];
         }      
     }
     
+    private function language(Request $request): string
+    {
+        return in_array($request->query('lang'), ['fil', 'tl'], true) ? 'fil' : 'en';
+    }
+
     /**
      * Display a private classification image.
      */

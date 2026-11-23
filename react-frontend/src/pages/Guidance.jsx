@@ -1,3 +1,6 @@
+import { SummaryCards } from "../components/MonitoringTable";
+import { useLanguage } from "../context/LanguageContext";
+import { guidanceCategory } from "../services/guidanceLanguage";
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
@@ -35,6 +38,7 @@ function relationItems(record, key, alternate) {
       : [];
 }
 function GuidanceForm({ record, close, saved }) {
+  const { t } = useLanguage();
   const a = attrs(record);
   const [values, setValues] = useState({
     title: a.title || "",
@@ -109,12 +113,11 @@ function GuidanceForm({ record, close, saved }) {
   );
   return (
     <Modal
-      title={record ? "Edit guidance draft" : "New guidance draft"}
+      title={record ? t("Edit guidance draft", "I-edit ang draft ng gabay") : t("New guidance draft", "Bagong draft ng gabay")}
       close={() => !busy && close()}
     >
       <p className="muted">
-        Saving creates a draft and clears previous publication review. Publish
-        separately after checking the content and source.
+        {t("Saving creates a draft. Review its content and source before publishing.", "Mase-save ito bilang draft. Suriin ang nilalaman at sanggunian bago ilathala.")}
       </p>
       <ErrorBox>{error}</ErrorBox>
       <form
@@ -149,7 +152,7 @@ function GuidanceForm({ record, close, saved }) {
           }
         }}
       >
-        <Field label="Title">
+        <Field label={t("Title", "Pamagat")}>
           <input
             required
             maxLength={150}
@@ -157,7 +160,7 @@ function GuidanceForm({ record, close, saved }) {
             onChange={(e) => setValues({ ...values, title: e.target.value })}
           />
         </Field>
-        <Field label="Category">
+        <Field label={t("Category", "Kategorya")}>
           <select
             value={values.category}
             onChange={(e) => setValues({ ...values, category: e.target.value })}
@@ -171,12 +174,12 @@ function GuidanceForm({ record, close, saved }) {
               "harvest",
             ].map((s) => (
               <option key={s} value={s}>
-                {s.replace("_", " ")}
+                {guidanceCategory(s, t)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Guidance text">
+        <Field label={t("Guidance text", "Nilalaman ng gabay")}>
           <textarea
             required
             rows={5}
@@ -186,7 +189,7 @@ function GuidanceForm({ record, close, saved }) {
             }
           />
         </Field>
-        <Field label="Source reference">
+        <Field label={t("Source reference", "Sanggunian")}>
           <textarea
             required
             value={values.sourceReference}
@@ -197,19 +200,18 @@ function GuidanceForm({ record, close, saved }) {
         </Field>
         {ready && (
           <details className="link-settings" open>
-            <summary>Advisor matching rules</summary>
+            <summary>{t("Advisor matching rules", "Mga panuntunan sa pagpili ng gabay")}</summary>
             <p className="muted">
-              General guidance is included automatically. Other guidance needs
-              matching links. Hold Ctrl or Cmd to choose several options.
+              {t("General guidance is included automatically. Link other guidance to matching records. Hold Ctrl or Cmd to select multiple options.", "Awtomatikong kasama ang pangkalahatang gabay. Iugnay ang ibang gabay sa katugmang tala. Pindutin ang Ctrl o Cmd upang makapili ng higit sa isa.")}
             </p>
-            <Field label="Disease classes">
+            <Field label={t("Disease classes", "Mga uri ng sakit")}>
               {multiselect(references.diseases, diseases, setDiseases)}
             </Field>
-            <Field label="Planned activity types">
+            <Field label={t("Planned activity types", "Mga uri ng nakaplanong gawain")}>
               {multiselect(references.activities, activities, setActivities)}
             </Field>
             <span className="field-label">
-              Observation types and minimum severity
+              {t("Observation types and minimum severity", "Mga uri ng obserbasyon at pinakamababang antas ng tindi")}
             </span>
             <div className="observation-links">
               {references.observations.map((r) => {
@@ -258,10 +260,10 @@ function GuidanceForm({ record, close, saved }) {
             disabled={busy}
             onClick={close}
           >
-            Cancel
+            {t("Cancel", "Kanselahin")}
           </button>
           <button className="button" disabled={busy || !ready}>
-            {busy ? "Saving…" : "Save draft"}
+            {busy ? t("Saving…", "Sine-save…") : t("Save draft", "I-save ang draft")}
           </button>
         </div>
       </form>
@@ -270,6 +272,7 @@ function GuidanceForm({ record, close, saved }) {
 }
 export default function Guidance() {
   const { owner } = useAuth();
+  const { language, t } = useLanguage();
   const [page, setPage] = useState(1);
   const [trash, setTrash] = useState(false);
   const [category, setCategory] = useState("");
@@ -325,25 +328,25 @@ export default function Guidance() {
   return (
     <>
       <PageTitle
-        title={owner ? "Guidance management" : "Guidance"}
+        title={owner ? t("Guidance management", "Pamamahala ng gabay") : t("Guidance", "Gabay")}
         description={
           owner
-            ? "Maintain reviewed information and record-based guidance"
-            : "Read published guidance for your plantation work"
+            ? t("Maintain reviewed information and record-based guidance", "Pamahalaan ang nasuring impormasyon at gabay batay sa mga tala")
+            : t("Read published guidance for your plantation work", "Basahin ang nailathalang gabay para sa mga gawain sa taniman")
         }
         action={
           owner &&
           !trash && (
             <button className="button" onClick={() => setForm(null)}>
               <Plus size={17} />
-              New guidance
+              {t("New guidance", "Bagong gabay")}
             </button>
           )
         }
       />
       <p className="record-date">
-        Live records ·{" "}
-        {new Date().toLocaleDateString(undefined, {
+        {t("Live records", "Kasalukuyang mga tala")} ·{" "}
+        {new Date().toLocaleDateString(language === "fil" ? "fil-PH" : undefined, {
           day: "2-digit",
           month: "long",
           year: "numeric",
@@ -351,27 +354,18 @@ export default function Guidance() {
       </p>
       <Notice>{notice}</Notice>
       {!trash && (
-        <div className="stats-grid document-stats">
-          {[
-            ["Guidance topics", total],
-            ["Published entries", published],
-            ...(owner
-              ? [
-                  ["Draft entries", drafts],
-                  ["Needs review", needsReview],
-                ]
-              : []),
-          ].map(([title, value]) => (
-            <div className="stat-card" key={title}>
-              <span>{title}</span>
-              <strong>{value ?? "—"}</strong>
-            </div>
-          ))}
-        </div>
+        <SummaryCards items={[
+          [t("Guidance topics", "Mga paksa ng gabay"), total, "book-alt"],
+          [t("Published entries", "Mga nailathala"), published, "check-circle"],
+          ...(owner ? [
+            [t("Draft entries", "Mga draft"), drafts, "document"],
+            [t("Needs review", "Kailangang suriin"), needsReview, "exclamation"],
+          ] : []),
+        ]} />
       )}
       <section className="panel monitoring-panel">
         <div className="guidance-management-heading">
-          <h2>{trash ? "Deleted guidance" : "Guidance management"}</h2>
+          <h2>{trash ? t("Deleted guidance", "Mga tinanggal na gabay") : t("Guidance management", "Pamamahala ng gabay")}</h2>
           {owner && (
             <button
               className="button secondary small"
@@ -381,14 +375,14 @@ export default function Guidance() {
               }}
             >
               <Trash2 size={14} />
-              {trash ? "Back to current" : "View trash"}
+              {trash ? t("Back to current", "Bumalik sa kasalukuyang gabay") : t("View trash", "Tingnan ang mga tinanggal")}
             </button>
           )}
         </div>
         <div className="monitoring-toolbar">
           <input
-            aria-label="Search guidance"
-            placeholder="Search records…"
+            aria-label={t("Search guidance", "Maghanap ng gabay")}
+            placeholder={t("Search records…", "Maghanap ng tala…")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -396,14 +390,14 @@ export default function Guidance() {
             }}
           />
           <select
-            aria-label="Filter guidance category"
+            aria-label={t("Filter guidance category", "Salain ayon sa kategorya")}
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">All categories</option>
+            <option value="">{t("All categories", "Lahat ng kategorya")}</option>
             {[
               "general",
               "disease",
@@ -413,7 +407,7 @@ export default function Guidance() {
               "harvest",
             ].map((c) => (
               <option key={c} value={c}>
-                {c.replace("_", " ")}
+                {guidanceCategory(c, t)}
               </option>
             ))}
           </select>
@@ -428,11 +422,11 @@ export default function Guidance() {
               <table>
                 <thead>
                   <tr>
-                    <th>Topic</th>
-                    <th>Category</th>
-                    <th>Status</th>
-                    <th>Updated</th>
-                    <th>Action</th>
+                    <th>{t("Topic", "Paksa")}</th>
+                    <th>{t("Category", "Kategorya")}</th>
+                    <th>{t("Status", "Katayuan")}</th>
+                    <th>{t("Updated", "Huling update")}</th>
+                    <th>{t("Action", "Aksyon")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -442,16 +436,14 @@ export default function Guidance() {
                       <tr key={r.id}>
                         <td className="guidance-table-text">{a.title}</td>
                         <td>
-                          {a.category === "maintenance"
-                            ? "Plantation maintenance"
-                            : a.category?.replace("_", " ")}
+                          {guidanceCategory(a.category, t)}
                         </td>
                         <td>
                           {trash
-                            ? "Deleted"
+                            ? t("Deleted", "Tinanggal")
                             : a.isActive
-                              ? "Reviewed / published"
-                              : "Draft"}
+                              ? t("Reviewed / published", "Nasuri / nailathala")
+                              : t("Draft", "Draft")}
                         </td>
                         <td>
                           <DateText value={a.updatedAt} />
@@ -462,18 +454,18 @@ export default function Guidance() {
                               className="text-button"
                               onClick={() => setView(r)}
                             >
-                              View
+                              {t("View", "Tingnan")}
                             </button>
                             {owner &&
                               (trash ? (
                                 <ConfirmButton
-                                  description="Restore this guidance as a draft?"
+                                  description={t("Restore this guidance as a draft?", "Ibalik ang gabay bilang draft?")}
                                   onConfirm={async () => {
                                     await api.post(`guidance/${r.id}/restore`);
                                     reload();
                                   }}
                                 >
-                                  Restore
+                                  {t("Restore", "Ibalik")}
                                 </ConfirmButton>
                               ) : (
                                 <>
@@ -481,23 +473,23 @@ export default function Guidance() {
                                     className="text-button"
                                     onClick={() => setForm(r)}
                                   >
-                                    Edit
+                                    {t("Edit", "I-edit")}
                                   </button>
                                   {!a.isActive && (
                                     <ConfirmButton
                                       className="text-button"
-                                      description="Confirm that you reviewed this guidance and its source before publishing."
+                                      description={t("Confirm that you reviewed this guidance and its source before publishing.", "Tiyaking nasuri mo ang gabay at sanggunian bago ito ilathala.")}
                                       onConfirm={async () => {
                                         await api.post(
                                           `guidance/${r.id}/publish`,
                                         );
                                         reload();
                                         setNotice(
-                                          "Guidance reviewed and published.",
+                                          t("Guidance reviewed and published.", "Nasuri at nailathala na ang gabay."),
                                         );
                                       }}
                                     >
-                                      Publish
+                                      {t("Publish", "Ilathala")}
                                     </ConfirmButton>
                                   )}
                                   <ConfirmButton
@@ -517,7 +509,7 @@ export default function Guidance() {
               </table>
             </div>
           ) : (
-            <Empty title="No matching guidance" />
+            <Empty title={t("No matching guidance", "Walang katugmang gabay")} />
           ))
         )}
       </section>
@@ -529,12 +521,12 @@ export default function Guidance() {
           saved={() => {
             setForm(undefined);
             reload();
-            setNotice("Draft saved. Review and publish it when ready.");
+            setNotice(t("Draft saved. Review and publish it when ready.", "Nai-save ang draft. Suriin at ilathala ito kapag handa na."));
           }}
         />
       )}
       {view && (
-        <Modal title="Guidance details" close={() => setView(null)}>
+        <Modal title={t("Guidance details", "Detalye ng gabay")} close={() => setView(null)}>
           <GuidanceCard record={view} />
         </Modal>
       )}

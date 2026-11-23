@@ -1,5 +1,5 @@
+import { usePlantationSearchParams } from "../context/PlantationScope";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Plus, Trash2 } from "../components/Icons";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
@@ -298,8 +298,7 @@ function RecordForm({ kind, plantation, record, close, saved }) {
 export default function Records({ kind }) {
   const config = configs[kind];
   const { owner } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const plantation = params.get("plantation") || "";
+  const [, setParams, plantation] = usePlantationSearchParams();
   const [page, setPage] = useState(1);
   const [trash, setTrash] = useState(false);
   const [form, setForm] = useState(undefined);
@@ -336,7 +335,7 @@ export default function Records({ kind }) {
       />
       <PlantationPicker
         value={plantation}
-        onChange={(value) => setParams(value ? { plantation: value } : {})}
+        onChange={(value) => setParams({ plantation: value })}
       />
       <Notice>{notice}</Notice>
       {plantation ? (

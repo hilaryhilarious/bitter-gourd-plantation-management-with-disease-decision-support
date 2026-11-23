@@ -21,6 +21,22 @@ class GuidanceController extends APIController
      * @queryParam category string Guidance category. Example: maintenance
      * @queryParam page integer Page number. Example: 1
      */
+    public function diseaseClasses(\Illuminate\Http\Request $request): \Illuminate\Http\JsonResponse
+    {
+        abort_unless($request->user('api')?->isOwner(), 403);
+
+        $classes = \App\Models\DiseaseClass::query()
+            ->orderBy('class_name')
+            ->orderBy('class_id')
+            ->get(['class_id', 'class_name'])
+            ->map(fn ($class) => [
+                'id' => (string) $class->getKey(),
+                'attributes' => ['className' => $class->class_name],
+            ]);
+
+        return response()->json(['data' => $classes]);
+    }
+
     public function index(Request $request)
     {
         abort_unless(

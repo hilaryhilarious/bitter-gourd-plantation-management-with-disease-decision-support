@@ -7,6 +7,7 @@ use App\Models\ModelVersion;
 use App\Models\Plantation;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,8 @@ class ClassificationService
     public function classify(
         User $user,
         Plantation $plantation,
-        UploadedFile $image
+        UploadedFile $image,
+        string $locale = 'en'
     ): Classification {
         Gate::forUser($user)->authorize(
             'store',
@@ -39,6 +41,19 @@ class ClassificationService
         );
 
         $prediction = $this->inference->predict($image);
+        if ($prediction['accepted'] === false) {
+            $reason = $prediction['reason'];
+            $message = trans('leaf.'.$reason, [], $locale);
+
+            throw new HttpResponseException(response()->json([
+                'accepted' => false,
+                'retake' => true,
+                'reason' => $reason,
+                'message' => $message,
+                'errors' => ['image' => [$message]],
+            ], 422));
+        }
+
         $storedPath = null;
 
         try {
@@ -137,6 +152,14 @@ class ClassificationService
                     'model_class_id' => $selected->getKey(),
                     'image_storage_path' => $storedPath,
                     'confidence_score' => $prediction['confidenceScore'],
+                    'inference_metadata' => [
+                        'status' => $prediction['is_confident'] ? 'classified' : 'low_confidence',
+                        'probabilities' => $prediction['probabilities'],
+                        'validatorScore' => (float) $prediction['validator_score'],
+                        'validatorVersion' => $prediction['validator_version'],
+                        'inferenceMs' => (float) $prediction['inference_ms'],
+                        'submittedBy' => $actor->getKey(),
+                    ],
                     'classified_at' => now(),
                     'review_status' => 'pending',
                     'reviewed_by' => null,

@@ -18,6 +18,8 @@ from PIL import Image, ImageOps
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "BEST_MODEL.keras"
 CLASSES_PATH = BASE_DIR / "models" / "BEST_MODEL_classes.json"
+VALIDATOR_MODEL_PATH = BASE_DIR / "models" / "LEAF_VALIDATOR.keras"
+VALIDATOR_CONFIG_PATH = BASE_DIR / "models" / "LEAF_VALIDATOR_config.json"
 
 EXPECTED_LABELS = [
     "Downey mildew",
@@ -33,6 +35,91 @@ DISPLAY_NAMES = {
     "Mosaic virus": "Mosaic Virus",
 }
 
+
+class LeafValidator:
+    """
+    Validate whether an uploaded image contains a bitter-gourd leaf.
+    """
+
+    def __init__(self) -> None:
+        if not VALIDATOR_MODEL_PATH.is_file():
+            raise FileNotFoundError(
+                f"Validator model not found: {VALIDATOR_MODEL_PATH}"
+            )
+
+        if not VALIDATOR_CONFIG_PATH.is_file():
+            raise FileNotFoundError(
+                f"Validator config not found: {VALIDATOR_CONFIG_PATH}"
+            )
+
+        with VALIDATOR_CONFIG_PATH.open(encoding="utf-8") as file:
+            config = json.load(file)
+
+        if (
+            config.get("version") != "leaf-validator-v1"
+            or config.get("backbone") != "MobileNetV2"
+            or config.get("img_size") != 224
+            or config.get("positive_label") != "bitter gourd leaf"
+        ):
+            raise ValueError("Unexpected leaf validator configuration.")
+
+        self.threshold = float(os.getenv("VALIDATOR_THRESHOLD", "0.5"))
+
+        if not 0 < self.threshold <= 1:
+            raise ValueError("Invalid leaf validator threshold.")
+
+        self.model = keras.models.load_model(
+            VALIDATOR_MODEL_PATH,
+            compile=False,
+            safe_mode=True,
+        )
+
+        if tuple(self.model.input_shape) != (None, 224, 224, 3):
+            raise ValueError(
+                f"Unexpected validator input: {self.model.input_shape}"
+            )
+
+        if tuple(self.model.output_shape) != (None, 1):
+            raise ValueError(
+                f"Unexpected validator output: {self.model.output_shape}"
+            )
+
+    def predict(self, image_path: Path) -> dict:
+        """
+        Return the bitter-gourd leaf acceptance decision.
+        """
+        with Image.open(image_path) as image:
+            image = ImageOps.exif_transpose(image)
+            image = image.convert("RGB")
+            image = image.resize(
+                (224, 224),
+                Image.Resampling.BILINEAR,
+            )
+
+            pixels = np.asarray(image, dtype=np.float32)
+
+        # The validator contains its own Rescaling layer.
+        # Do not normalize the pixels here.
+        batch = np.expand_dims(pixels, axis=0)
+
+        output = np.asarray(
+            self.model.predict(batch, verbose=0),
+            dtype=np.float32,
+        )
+
+        if output.shape != (1, 1):
+            raise ValueError("Unexpected validator prediction shape.")
+
+        score = float(output[0, 0])
+
+        if not np.isfinite(score) or not 0 <= score <= 1:
+            raise ValueError("Invalid validator prediction score.")
+
+        return {
+            "isBitterGourdLeaf": score >= self.threshold,
+            "leafConfidenceScore": score,
+            "leafThreshold": self.threshold,
+        }
 
 class LeafClassifier:
     """

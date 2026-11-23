@@ -26,7 +26,7 @@ class LeafInferenceService
                     'file',
                     'image',
                     'mimes:jpg,jpeg,png,webp',
-                    'max:5120',
+                    'max:10240',
                 ],
             ]
         )->validate();
@@ -36,7 +36,7 @@ class LeafInferenceService
         $modelPath = (string) config('ai.model_path');
 
         if (
-            $url === ''
+            $url !== 'http://127.0.0.1:8001'
             || $key === ''
             || ! is_file($modelPath)
         ) {
@@ -58,8 +58,9 @@ class LeafInferenceService
         try {
             $response = Http::acceptJson()
                 ->withHeaders([
-                    'X-Service-Key' => $key,
+                    'X-API-Key' => $key,
                 ])
+                ->withOptions(['allow_redirects' => false])
                 ->connectTimeout(5)
                 ->timeout((int) config('ai.timeout', 60))
                 ->attach(
@@ -84,13 +85,27 @@ class LeafInferenceService
         }
 
         if (in_array($response->status(), [413, 422], true)) {
+            $allowedMessages = [
+                'The image is empty.',
+                'The image must not exceed 10 MB.',
+                'Use a JPEG, PNG, or WebP image.',
+                'The image exceeds 20 megapixels.',
+                'The image is invalid or too large.',
+		'The image was not recognized as a bitter-gourd leaf. Please upload a clear photo of a bitter-gourd leaf.',
+            ];
+
+            $detail = $response->json('detail');
+
+            $message = is_string($detail)
+                && in_array($detail, $allowedMessages, true)
+                    ? $detail
+                    : 'The uploaded image could not be validated.';
+
             throw ValidationException::withMessages([
-                'image' => [
-                    'The image was rejected. Use a valid JPEG, PNG, '
-                    .'or WebP image up to 5 MB and 20 megapixels.',
-                ],
+                'image' => [$message],
             ]);
         }
+
 
         if (! $response->successful()) {
             throw new HttpException(
@@ -103,6 +118,17 @@ class LeafInferenceService
 
         if (! is_array($result)) {
             $this->invalidResponse();
+        }
+
+        if (($result['accepted'] ?? null) === false) {
+            if (! in_array($result['reason'] ?? null, [
+                'too_small', 'too_dark', 'too_bright', 'too_blurry',
+                'not_bitter_gourd_leaf',
+            ], true)) {
+                $this->invalidResponse();
+            }
+
+            return $result;
         }
 
         $this->validateResult($result, $modelPath);
@@ -119,7 +145,15 @@ class LeafInferenceService
         array $result,
         string $modelPath
     ): void {
+        if (($result['accepted'] ?? null) !== true
+            || ! is_bool($result['is_confident'] ?? null)) {
+            $this->invalidResponse();
+        }
+
         $validator = Validator::make($result, [
+            'validator_score' => ['required', 'numeric', 'between:0,1'],
+            'validator_version' => ['required', 'in:leaf-validator-v1'],
+            'inference_ms' => ['required', 'numeric', 'min:0'],
             'outputIndex' => ['required', 'integer', 'between:0,3'],
             'modelLabel' => ['required', 'string'],
             'displayName' => ['required', 'string'],

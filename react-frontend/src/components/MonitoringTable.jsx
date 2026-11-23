@@ -1,5 +1,7 @@
+import { Icon } from "./Icons";
+import { usePlantationSearchParams } from "../context/PlantationScope";
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { allPages, message } from "../services/api";
 import { useApi } from "../hooks/useApi";
 import { DateText, Empty, ErrorBox, Loading, Pagination } from "./UI";
@@ -30,15 +32,14 @@ export default function MonitoringTable({
   heading = "Plantation records",
   showCaretaker = false,
 }) {
-  const [params, setParams] = useSearchParams();
+  const [params, setParams, plantation] = usePlantationSearchParams();
   const search = params.get("search") || "";
-  const plantation = params.get("plantation") || "";
   const page = Math.max(1, Number.parseInt(params.get("page"), 10) || 1);
   function updateFilters(changes) {
     setParams((previous) => {
       const next = new URLSearchParams(previous);
       Object.entries(changes).forEach(([key, value]) => {
-        if (value && !(key === "page" && String(value) === "1")) next.set(key, String(value));
+        if (key === "plantation" || (value && !(key === "page" && String(value) === "1"))) next.set(key, String(value));
         else next.delete(key);
       });
       return next;
@@ -152,12 +153,15 @@ export default function MonitoringTable({
 
 export function SummaryCards({ items }) {
   return (
-    <div className="stats-grid document-stats">
-      {items.map(([title, value]) => (
-        <div className="stat-card" key={title}>
-          <span>{title}</span>
-          <strong>{value ?? "—"}</strong>
-        </div>
+    <div className="gd-kpis gd-module-kpis">
+      {items.map(([title, value, icon], index) => (
+        <article className={`gd-kpi gd-kpi-${index}`} key={title}>
+          {icon && <span className="gd-kpi-icon" aria-hidden="true"><Icon name={icon} size={23} /></span>}
+          <div>
+            <h2>{title}</h2>
+            <strong>{value ?? "—"}</strong>
+          </div>
+        </article>
       ))}
     </div>
   );

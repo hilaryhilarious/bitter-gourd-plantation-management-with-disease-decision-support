@@ -1,14 +1,16 @@
+import { usePlantationSearchParams } from "../context/PlantationScope";
+import { useLanguage } from "../context/LanguageContext";
 
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { api, message, rows, recordId } from "../services/api";
 import { Empty, ErrorBox, Loading, Notice, PageTitle, Pagination,} from "../components/UI";
 
 export default function PlantingBatches()
 {
-    const [params] = useSearchParams();
-    const plantationId = params.get("plantation");
+    const { t } = useLanguage();
+    const [,, plantationId] = usePlantationSearchParams();
 
     const [plotLabel, setPlotLabel] = useState("");
     const [sownAt, setSownAt] = useState("");
@@ -34,7 +36,7 @@ export default function PlantingBatches()
 
         if ( positions !== "" && Number(initialCount || 0) > Number(positions))
             {
-                setError( "Initially transplanted seedlings cannot exceed planting positions."
+                setError( t("Initially transplanted seedlings cannot exceed planting positions.", "Hindi maaaring lumampas ang bilang ng mga unang inilipat-tanim na punla sa mga puwesto ng tanim.")
             ); return;
         }
 
@@ -66,7 +68,8 @@ export default function PlantingBatches()
         setInitialCount("");
         setPositions("");
 
-        setNotice("Planting batch created successfully.");
+        setPage(1);
+        setNotice(t("Planting batch created successfully.", "Nagawa na ang batch ng tanim."));
         state.reload();
         } catch (err) {
         setError(message(err));
@@ -77,8 +80,8 @@ export default function PlantingBatches()
 
     if (!plantationId) {
         return (
-        <Empty title="Select a plantation">
-            Open a plantation to manage its planting batches.
+        <Empty title={t("Select a plantation", "Pumili ng taniman")}>
+            {t("Open a plantation to manage its planting batches.", "Buksan ang isang taniman upang pamahalaan ang mga batch nito.")}
         </Empty>
         );
     }
@@ -86,39 +89,38 @@ export default function PlantingBatches()
     return (
         <>
         <PageTitle
-            title="Planting batches"
-            description="Manage planting cycles, seedlings, and plant populations."
+            title={t("Planting batches", "Mga batch ng tanim")}
+            description={t("Manage planting cycles, seedlings, and plant populations.", "Pamahalaan ang mga siklo ng pagtatanim, mga punla, at bilang ng halaman.")}
         />
 
         <Link
             className="back-link"
             to={`/plantations/${plantationId}`}
         >
-            Back to plantation
+            {t("Back to plantation", "Bumalik sa taniman")}
         </Link>
 
         <Notice>{notice}</Notice>
         <ErrorBox>{error}</ErrorBox>
 
-        <section className="panel">
-            <h2>Create planting batch</h2>
+        <section className="panel gd-batch-form-panel">
+            <h2>{t("Create planting batch", "Gumawa ng batch ng tanim")}</h2>
 
-        <Pagination meta={state.data?.meta} page={page} setPage={setPage}/>
             <form onSubmit={createBatch}>
             <div className="form-grid">
                 <label>
-                Plot or batch label
+                {t("Plot or batch label", "Pangalan ng lote o batch")}
                 <input
                     required
                     maxLength={100}
                     value={plotLabel}
                     onChange={(e) => setPlotLabel(e.target.value)}
-                    placeholder="Example: Plot A"
+                    placeholder={t("Example: Plot A", "Halimbawa: Lote A")}
                 />
                 </label>
 
                 <label>
-                Sowing date
+                {t("Sowing date", "Petsa ng paghahasik")}
                 <input
                     type="date"
                     value={sownAt}
@@ -127,7 +129,7 @@ export default function PlantingBatches()
                 </label>
 
                 <label>
-                Transplant date
+                {t("Transplant date", "Petsa ng paglilipat-tanim")}
                 <input
                     type="date"
                     min={sownAt || undefined}
@@ -137,7 +139,7 @@ export default function PlantingBatches()
                 </label>
 
                 <label>
-                Seeds planted
+                {t("Seeds planted", "Mga binhing itinanim")}
                 <input
                     type="number"
                     min="0"
@@ -147,7 +149,7 @@ export default function PlantingBatches()
                 </label>
 
                 <label>
-                Initially transplanted
+                {t("Initially transplanted", "Bilang ng unang inilipat-tanim")}
                 <input
                     type="number"
                     min="0"
@@ -157,7 +159,7 @@ export default function PlantingBatches()
                 </label>
 
                 <label>
-                Planting positions
+                {t("Planting positions", "Mga puwesto ng tanim")}
                 <input
                     type="number"
                     min="0"
@@ -169,14 +171,14 @@ export default function PlantingBatches()
 
             <div className="form-actions">
                 <button className="button" disabled={busy}>
-                {busy ? "Saving..." : "Create batch"}
+                {busy ? t("Saving...", "Sine-save…") : t("Create batch", "Gumawa ng batch")}
                 </button>
             </div>
             </form>
         </section>
 
-        <section className="panel">
-            <h2>Existing planting batches</h2>
+        <section className="panel gd-batch-form-panel">
+            <h2>{t("Existing planting batches", "Mga naitalang batch ng tanim")}</h2>
 
             <ErrorBox retry={state.reload}>{state.error}</ErrorBox>
 
@@ -193,12 +195,12 @@ export default function PlantingBatches()
                     <h3>{batch.plot_label}</h3>
 
                     <p>
-                        Sown: {batch.sown_at?.slice(0, 10) || "Not recorded"}
+                        {t("Sown", "Inihasik")}: {batch.sown_at?.slice(0, 10) || t("Not recorded", "Walang tala")}
                     </p>
 
                     <p>
                         Transplanted:{" "}
-                        {batch.planted_at?.slice(0, 10) || "Not recorded"}
+                        {batch.planted_at?.slice(0, 10) || t("Not recorded", "Walang tala")}
                     </p>
 
                     <p>
@@ -208,14 +210,14 @@ export default function PlantingBatches()
 
                     <p>
                         Planting positions:{" "}
-                        {batch.planting_positions ?? "Not specified"}
+                        {batch.planting_positions ?? t("Not specified", "Hindi tinukoy")}
                     </p>
 
                     <Link
                         className="text-button"
                         to={`/planting-batches/${recordId(batch)}?plantation=${plantationId}`}
                     >
-                        View batch records
+                        {t("View batch records", "Tingnan ang mga tala ng batch")}
                     </Link>
                     </div>
                 </article>
@@ -223,11 +225,12 @@ export default function PlantingBatches()
             </div>
             ) : (
             !state.error && (
-                <Empty title="No planting batches yet">
-                Create a planting batch to begin monitoring.
+                <Empty title={t("No planting batches yet", "Wala pang batch ng tanim")}>
+                {t("Create a planting batch to begin monitoring.", "Gumawa ng batch upang masimulan ang pagsubaybay.")}
                 </Empty>
             )
             )}
+        <Pagination meta={state.data?.meta} page={page} setPage={setPage}/>
         </section>
         </>
     );

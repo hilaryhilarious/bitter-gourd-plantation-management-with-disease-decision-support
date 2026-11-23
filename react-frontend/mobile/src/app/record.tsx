@@ -1,6 +1,7 @@
 import {useLocalSearchParams,router} from 'expo-router';
 import {Image,Text,View} from 'react-native';
 import {useState} from 'react';
+import {useAnalysisLanguage} from '../gourdian/analysisLanguage';
 import {useSession} from '../gourdian/session';
 import {useRequest} from '../gourdian/useRequest';
 import {api,attr,displayDate} from '../gourdian/api';
@@ -14,7 +15,9 @@ const { kind,id,plantation }=useLocalSearchParams<{
 }>();
 
 const valid=['classifications','observations','activities','harvests'].includes(kind||'')&&/^\d+$/.test(id||'')&&/^\d+$/.test(plantation||'');
-const state=useRequest(valid?`plantations/${plantation}/${kind}/${id}`:null);
+const {language,t}=useAnalysisLanguage();
+const languageQuery=kind==='classifications'?'?lang='+language:'';
+const state=useRequest(valid?`plantations/${plantation}/${kind}/${id}${languageQuery}`:null);
 const a=attr(state.data?.data);
 const {session}=useSession();
 const [imageError,setImageError]=useState(false);
@@ -39,25 +42,32 @@ if(!valid)
             <Text style={[s.h1,{marginVertical:12,fontSize:30}]}>
                 {(Number(a.confidenceScore)*100).toFixed(1)}%
             </Text>
-            <Text style={s.muted}>Model confidence · not diagnostic accuracy</Text>
+            <Text style={s.muted}>{t("Model confidence", "Kumpiyansa ng modelo")}</Text>
             <View style={{marginTop:14}}>
                 <Badge text={a.reviewStatus||'pending'}/>
             </View>
             <Text style={s.hint}>Classified {displayDate(a.classifiedAt)}</Text>
         </Card>
         <Card>
-            <Text style={s.h2}>What this result means</Text>
-            <Text style={s.sub}>{a.diseaseGuidanceWithheld||a.belowThreshold?'This prediction is below the confidence threshold. Disease-specific guidance is withheld. Retake a clearer image or continue manual observation.':'Use this saved prediction alongside field observations and published guidance. It is not a confirmed diagnosis.'}</Text>
+            <Text style={s.h2}>{t("What this result means", "Kahulugan ng resulta")}</Text>
+            <Text style={s.sub}>{a.retake||a.diseaseGuidanceWithheld||a.belowThreshold?t('Uncertain result. Retake a clearer photo or request a field review.','Hindi tiyak ang resulta. Kumuha ulit ng malinaw na larawan o magpasuri sa bukid.'):t('Inspect the plant and consult reviewed guidance before taking action.','Suriin ang halaman at basahin ang nasuring gabay bago kumilos.')}</Text>
             <Text style={s.hint}>Guidance threshold: {a.reviewThreshold!=null?`${(Number(a.reviewThreshold)*100).toFixed(0)}%`:'Not provided by the server'}</Text>
             {a.reviewNotes&&<Text style={s.sub}>Owner review: {a.reviewNotes}</Text>}
         </Card>
         <Card>
-        <Text style={s.h2}>Recommended actions</Text>
+        <Text style={s.h2}>{t("Recommended actions", "Mga inirerekomendang hakbang")}</Text>
 
         <Text style={s.sub}>
             {state.data?.guidance?.context?.message ||
-            'No recommendations are available for this result.'}
+            t('No recommendations are available for this result.','Walang rekomendasyon para sa resultang ito.')}
         </Text>
+
+        {!!state.data?.guidance?.context?.diseaseAlert?.message && (
+            <View accessibilityLiveRegion="polite" style={{paddingVertical: 12}}>
+                <Text style={s.h2}>{t("Disease alert", "Babala sa sakit")}</Text>
+                <Text style={s.sub}>{state.data.guidance.context.diseaseAlert.message}</Text>
+            </View>
+        )}
 
         {(state.data?.guidance?.data || []).map(
             (item: {
@@ -87,7 +97,7 @@ if(!valid)
 
                 {!!item.attributes?.sourceReference && (
                 <Text style={s.hint}>
-                    Source: {item.attributes.sourceReference}
+                    {t("Source", "Sanggunian")}: {item.attributes.sourceReference}
                 </Text>
                 )}
             </View>
