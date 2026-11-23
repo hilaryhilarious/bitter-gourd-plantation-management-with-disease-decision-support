@@ -35,8 +35,11 @@ class LeafInferenceService
         $key = (string) config('ai.key');
         $modelPath = (string) config('ai.model_path');
 
-        if (
-            $url !== 'http://127.0.0.1:8001'
+                if (
+            ! in_array($url, [
+                'http://127.0.0.1:8001',
+                'https://siamese-usage-slug.ngrok-free.dev',
+            ], true)
             || $key === ''
             || ! is_file($modelPath)
         ) {
