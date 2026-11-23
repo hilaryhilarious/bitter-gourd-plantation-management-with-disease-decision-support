@@ -23,6 +23,7 @@ class Classification extends Model
         return [
             'confidence_score' => 'decimal:5',
             'classified_at' => 'datetime',
+            'inference_metadata' => 'array',
             'reviewed_at' => 'datetime',
         ];
     }

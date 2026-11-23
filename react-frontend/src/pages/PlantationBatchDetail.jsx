@@ -1,5 +1,6 @@
+import { usePlantationSearchParams } from "../context/PlantationScope";
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { api, attrs, message, rows, recordId } from "../services/api";
 import { Empty, ErrorBox, Loading, Notice, PageTitle, Pagination,} from "../components/UI";
@@ -199,8 +200,7 @@ function RecordsSection({ title, endpoint, fields, display, minDate }) {
 
     export default function PlantationBatchDetail() {
     const { batchId } = useParams();
-    const [params] = useSearchParams();
-    const plantationId = params.get("plantation");
+    const [,, plantationId] = usePlantationSearchParams();
 
     const base = plantationId
         ? `plantations/${plantationId}/batches/${batchId}`

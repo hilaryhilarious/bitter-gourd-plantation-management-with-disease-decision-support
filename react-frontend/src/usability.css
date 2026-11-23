@@ -1,0 +1,176 @@
+/* Keep navigation readable in expanded, collapsed, and narrow layouts. */
+.app-shell.gd-portal.sidebar-expanded .gd-sidebar nav .gd-record-submenu {
+  background: #153e30 !important;
+  border-left-color: #648475;
+  padding: .25rem .375rem;
+}
+.app-shell.gd-portal.sidebar-expanded .gd-sidebar nav .gd-record-submenu a {
+  color: #f0f8f2 !important;
+  min-height: 44px;
+}
+.app-shell.gd-portal.sidebar-collapsed .gd-sidebar nav .gd-record-submenu {
+  background: #fff !important;
+}
+.app-shell.gd-portal.sidebar-collapsed .gd-sidebar nav .gd-record-submenu a {
+  color: #173e30 !important;
+  min-height: 44px;
+}
+.app-shell.gd-portal:is(.sidebar-expanded, .sidebar-collapsed) .gd-sidebar nav .gd-record-submenu a:is(.active, :hover) {
+  background: #236a4b !important;
+  color: #fff !important;
+}
+.gd-sidebar a:focus-visible,
+.gd-sidebar button:focus-visible {
+  outline: 2px solid #e9f5ed;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px #153e30;
+}
+:is(.gd-content, .owner-signin) :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #216547;
+  outline-offset: 3px;
+}
+.gd-content .gd-batch-panel {
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  margin-bottom: 1.25rem;
+}
+.gd-content .gd-batch-panel > :last-child { margin-bottom: 0; }
+.gd-content .gd-batch-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 1.25rem;
+}
+.gd-content .gd-batch-stats .stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: .35rem;
+  padding: 1rem;
+  min-width: 0;
+}
+.gd-content .gd-batch-stats .stat-card strong {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.gd-language-field select { width: 100%; }
+.gd-content .gd-language-settings { margin-bottom: 1rem; }
+@media (max-width: 1080px) {
+  .gd-content .gd-batch-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .gd-content .gd-batch-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+.app-shell.gd-portal .gd-sidebar nav .gd-record-trigger:is(.active, :hover, :focus-visible) {
+  color: #fff !important;
+  background: #236a4b !important;
+}
+
+.gd-content .gd-batch-form-panel {
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  margin-block: 1rem 1.5rem;
+}
+.gd-content .gd-batch-form-panel h2 { margin: 0 0 1rem; }
+.gd-content .gd-batch-form-panel .form-grid { gap: 1rem 1.25rem; }
+.gd-content .gd-batch-form-panel .form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  min-width: 0;
+}
+.gd-content .gd-batch-form-panel .form-actions { margin-top: 1.25rem; }
+.gd-content .assignment-card-heading h2,
+.gd-content .assignment-person strong { overflow-wrap: anywhere; }
+.gd-content .gp-account .gd-language-field { max-width: 24rem; }
+@media (max-width: 650px) {
+  .gd-content .gd-batch-form-panel .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .gd-content .assignment-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.gd-account-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.gd-account-page .gp-details { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); }
+.gd-account-page .gp-details header { margin-bottom: 1rem; }
+.gd-account-page .gp-details h2 { margin: 0 0 .25rem; }
+.gd-account-page .gd-account-profile header { display: flex; align-items: center; gap: 1rem; }
+.gd-account-avatar {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #d9ede0;
+  color: #173e30;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.gd-account-page .gp-details dd { overflow-wrap: anywhere; }
+.gd-account-audit .table-wrap { margin-top: 1rem; }
+.gd-audit-resource { display: block; overflow-wrap: anywhere; margin-top: .25rem; }
+.gd-audit-pages { margin-top: 1rem; }
+@media (max-width: 700px) {
+  .gd-account-panels { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Preserve the dashboard grid while making the data legible at normal zoom. */
+.app-shell.gd-portal .gd-dashboard h1 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
+.app-shell.gd-portal .gd-dashboard .gd-card-heading h2 { font-size: 1.125rem; }
+.app-shell.gd-portal .gd-dashboard :is(.gd-dashboard-heading p, .gd-kpi h2, .gd-legend li, .gd-status-legend, .gd-attention li, .gd-table th, .gd-table td, .fc-alert strong) {
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.app-shell.gd-portal .gd-dashboard :is(.gd-kpi small, .gd-caption, .gd-dashboard-note, .fc-alert small, .gd-chip, .gd-donut span, .gd-record-link) {
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+.app-shell.gd-portal .gd-dashboard .gd-kpi strong { font-size: clamp(1.65rem, 2.5vw, 2rem); }
+.app-shell.gd-portal .gd-dashboard :is(.gd-button, .gd-select select, .fc-alert a) {
+  font-size: .875rem;
+  min-height: 44px;
+}
+.app-shell.gd-portal .gd-dashboard .gd-dashboard-controls { flex-wrap: wrap; }
+.app-shell.gd-portal .gd-dashboard .gd-kpi { padding: 1rem; min-height: 124px; }
+.app-shell.gd-portal .gd-dashboard .gd-kpi h2 { padding-inline-end: 2.4rem; }
+.app-shell.gd-portal .gd-sidebar :is(.gd-nav-label, .gd-record-submenu a) { font-size: .875rem !important; }
+.app-shell.gd-portal .gd-content .monitoring-toolbar :is(input, select) { min-height: 44px; font-size: .9375rem; }
+@media (max-width: 540px) {
+  .app-shell.gd-portal .gd-dashboard .gd-kpis { grid-template-columns: minmax(0, 1fr); }
+  .app-shell.gd-portal .gd-dashboard .gd-classification { flex-wrap: wrap; }
+}
+.app-shell.gd-portal .gd-workspace { background: #f8faf8; }
+.app-shell.gd-portal .gd-dashboard .gd-primary {
+  background: #1b5e20;
+  border-color: #1b5e20;
+  color: #fff;
+}
+.app-shell.gd-portal .gd-dashboard .gd-primary:hover { background: #2e7d32; }
+.app-shell.gd-portal .gd-dashboard :is(.gd-card, .gd-kpi) { border-radius: 12px; }
+
+/* Summary cards use the same layout as the owner dashboard. */
+.app-shell.gd-portal .gd-module-kpis {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 1rem;
+  margin-block: 1rem 1.25rem;
+}
+.app-shell.gd-portal .gd-module-kpis .gd-kpi {
+  min-height: 124px;
+  padding: 1rem;
+  border-radius: 12px;
+}
+.app-shell.gd-portal .gd-module-kpis h2 {
+  font-size: .875rem;
+  line-height: 1.45;
+  padding-inline-end: 2rem;
+}
+.app-shell.gd-portal .gd-module-kpis strong { font-size: 1.85rem; }
+@media (max-width: 1050px) {
+  .app-shell.gd-portal .gd-module-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 430px) {
+  .app-shell.gd-portal .gd-module-kpis { gap: .625rem; }
+  .app-shell.gd-portal .gd-module-kpis h2 { padding-inline-end: 0; }
+  .app-shell.gd-portal .gd-module-kpis .gd-kpi-icon { position: static; margin-bottom: .25rem; }
+}

@@ -13,7 +13,8 @@ class ClassificationGuidanceService
      * @return array<string, mixed>
      */
     public function forClassification(
-        Classification $classification
+        Classification $classification,
+        string $locale = 'en'
     ): array {
         $classification->loadMissing([
             'modelClass.modelVersion',
@@ -39,7 +40,35 @@ class ClassificationGuidanceService
             && $threshold <= 1;
 
         $eligible = $mappingAvailable
+            && ($classification->inference_metadata['status'] ?? null) !== 'low_confidence'
             && $confidence >= $threshold;
+
+        $alert = null;
+        if ($eligible && in_array($mapping->model_label, [
+            'Downey mildew', 'Fusarium wilt', 'Mosaic virus',
+        ], true)) {
+            $count = Classification::query()
+                ->where('classifications.plantation_id', $classification->plantation_id)
+                ->whereBetween('classifications.classified_at', [
+                    $classification->classified_at->copy()->subDays(14),
+                    $classification->classified_at,
+                ])
+                ->join('model_classes', 'model_classes.model_class_id', '=', 'classifications.model_class_id')
+                ->join('model_versions', 'model_versions.model_id', '=', 'model_classes.model_id')
+                ->where('model_classes.class_id', $diseaseClass->getKey())
+                ->whereColumn('classifications.confidence_score', '>=', 'model_versions.review_threshold')
+                ->where('classifications.inference_metadata->status', 'classified')
+                ->count();
+
+            if ($count >= 2) {
+                $alert = [
+                    'code' => 'repeated_disease_prediction',
+                    'count' => $count,
+                    'windowDays' => 14,
+                    'message' => trans('leaf.spread_alert', ['count' => $count], $locale),
+                ];
+            }
+        }
 
         $query = Guidance::query()
             ->where('is_active', true)
@@ -94,21 +123,12 @@ class ClassificationGuidanceService
 
         if (! $mappingAvailable) {
             $status = 'mapping_unavailable';
-            $message = 'Disease-specific guidance is unavailable because '
-                .'the saved class or confidence threshold is unavailable.';
         } elseif (! $eligible) {
             $status = 'below_threshold';
-            $message = 'This result is below the guidance threshold. '
-                .'Retake a clearer leaf image or request a field review. '
-                .'Disease-specific recommendations are withheld.';
         } elseif (! $hasMatchingGuidance) {
             $status = 'no_published_guidance';
-            $message = 'No published recommendations are linked to this '
-                .'predicted class yet. Available general guidance is shown below.';
         } else {
             $status = 'ready';
-            $message = 'Published recommendations were selected automatically '
-                .'for this saved prediction.';
         }
 
         return [
@@ -122,9 +142,10 @@ class ClassificationGuidanceService
                 'reviewThreshold' => $threshold,
                 'diseaseGuidanceWithheld' => ! $eligible,
                 'status' => $status,
-                'message' => $message,
-                'notice' => 'Guidance supports farm decisions. '
-                    .'A prediction is not a confirmed diagnosis.',
+                'message' => trans('leaf.'.$status, [], $locale),
+                'notice' => trans('leaf.notice', [], $locale),
+                'diseaseAlert' => $alert,
+                'language' => $locale,
             ],
         ];
     }

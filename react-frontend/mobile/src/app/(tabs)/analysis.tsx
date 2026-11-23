@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Image, Text, View, Alert, Linking } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
+import { useAnalysisLanguage } from '../../gourdian/analysisLanguage';
 import { usePlantations } from '../../gourdian/plantations';
 import { api, errorMessage } from '../../gourdian/api';
 import {
@@ -11,7 +12,7 @@ import {
   PlantationSelect, Screen, s,
 } from '../../gourdian/ui';
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PIXELS = 20_000_000;
 
 const ALLOWED_MIME = [
@@ -22,6 +23,7 @@ const ALLOWED_MIME = [
 
 function AnalysisContent() {
   const p = usePlantations();
+  const {language, t} = useAnalysisLanguage();
 
   const [image, setImage] =
     useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -57,7 +59,7 @@ function AnalysisContent() {
       asset.fileSize != null &&
       asset.fileSize > MAX_BYTES
     ) {
-      setError('Select an image no larger than 5 MB.');
+      setError('Select an image no larger than 10 MB.');
       return;
     }
 
@@ -208,6 +210,7 @@ function AnalysisContent() {
         form,
         {
           timeout: 90000,
+          params: {lang: language},
           headers: {
             'Content-Type': 'multipart/form-data',
           },
@@ -241,8 +244,8 @@ function AnalysisContent() {
   return (
     <Screen>
       <Heading
-        title="Analyze a leaf"
-        subtitle="Capture or select one clear bitter-gourd leaf image."
+        title={t("Analyze a leaf", "Suriin ang dahon")}
+        subtitle={t("Capture or select one clear bitter-gourd leaf image.", "Kumuha o pumili ng malinaw na larawan ng isang dahon ng ampalaya.")}
       />
 
       <PlantationSelect disabled={busy} />
@@ -309,7 +312,7 @@ function AnalysisContent() {
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Button
-            title={image ? 'Retake photo' : 'Take photo'}
+            title={image ? t('Retake photo', 'Kumuha ulit') : t('Take photo', 'Kumuha ng larawan')}
             icon="camera"
             secondary
             disabled={busy || !p.selected}
@@ -319,7 +322,7 @@ function AnalysisContent() {
 
         <View style={{ flex: 1 }}>
           <Button
-            title="Choose image"
+            title={t("Choose image", "Pumili ng larawan")}
             icon="photo"
             secondary
             disabled={busy || !p.selected}
@@ -334,11 +337,11 @@ function AnalysisContent() {
           { textAlign: 'center', marginBottom: 16 },
         ]}
       >
-        JPEG / PNG / WebP - Up to 5 MB
+        JPEG / PNG / WebP - Up to 10 MB
       </Text>
 
       <Button
-        title={busy ? 'Analyzing and saving...' : 'Analyze image'}
+        title={busy ? t('Analyzing and saving...', 'Sinusuri at sine-save...') : t('Analyze image', 'Suriin ang larawan')}
         disabled={busy || !image || !p.selected}
         onPress={() => void submit()}
       />

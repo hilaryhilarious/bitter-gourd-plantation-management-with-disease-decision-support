@@ -220,7 +220,7 @@ export function Field({ label: text, children, hint }) {
     </label>
   );
 }
-export function PlantationPicker({ value, onChange, disabled = false }) {
+export function PlantationPicker({ value, onChange, disabled = false, language = "en" }) {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -242,14 +242,16 @@ export function PlantationPicker({ value, onChange, disabled = false }) {
   }, []);
   return (
     <div className="plantation-picker">
-      <Field label="Plantation">
+      <Field label={language === "fil" ? "Taniman" : "Plantation"}>
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={loading || disabled}
         >
           <option value="">
-            {loading ? "Loading plantations…" : "Choose a plantation"}
+            {language === "fil"
+              ? (loading ? "Kinukuha ang mga taniman…" : "Pumili ng taniman")
+              : (loading ? "Loading plantations…" : "Choose a plantation")}
           </option>
           {items.map((record) => (
             <option key={recordId(record)} value={recordId(record)}>

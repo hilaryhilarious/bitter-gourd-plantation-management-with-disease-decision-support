@@ -46,7 +46,7 @@ class StoreClassificationRequest extends FormRequest
                 'file',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:5120',
+                'max:10240',
             ],
 
             // Prediction and review fields are assigned by the server.
@@ -73,7 +73,7 @@ class StoreClassificationRequest extends FormRequest
             'image.required' => 'Please upload a bitter-gourd leaf image.',
             'image.image' => 'The uploaded file must be a valid image.',
             'image.mimes' => 'Use a JPEG, PNG, or WebP image.',
-            'image.max' => 'The image must not exceed 5 MB.',
+            'image.max' => 'The image must not exceed 10 MB.',
         ];
     }
 }

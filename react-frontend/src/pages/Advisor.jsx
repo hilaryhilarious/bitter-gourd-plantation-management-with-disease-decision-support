@@ -1,5 +1,7 @@
+import { usePlantationSearchParams } from "../context/PlantationScope";
+import { useLanguage } from "../context/LanguageContext";
+import { guidanceCategory } from "../services/guidanceLanguage";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { BookOpen, Leaf } from "../components/Icons";
 import { useApi } from "../hooks/useApi";
 import { attrs, rows } from "../services/api";
@@ -14,8 +16,7 @@ import {
 } from "../components/UI";
 
 export default function Advisor() {
-  const [params, setParams] = useSearchParams();
-  const plantation = params.get("plantation") || "";
+  const [, setParams, plantation] = usePlantationSearchParams();
   const [page, setPage] = useState(1);
   const state = useApi(
     plantation ? `plantations/${plantation}/advisor?page=${page}` : null,
@@ -31,7 +32,7 @@ export default function Advisor() {
         value={plantation}
         onChange={(value) => {
           setPage(1);
-          setParams(value ? { plantation: value } : {});
+          setParams({ plantation: value });
         }}
       />
       {plantation ? (
@@ -106,17 +107,18 @@ export default function Advisor() {
   );
 }
 export function GuidanceCard({ record, actions }) {
+  const { t } = useLanguage();
   const a = attrs(record);
   return (
     <article className="panel guidance-card">
       <div className="guidance-card-top">
         <BookOpen size={21} />
-        <Badge>{a.category?.replace("_", " ")}</Badge>
+        <Badge>{guidanceCategory(a.category, t)}</Badge>
       </div>
       <h2>{a.title}</h2>
       <p className="guidance-text">{a.guidanceText}</p>
       <div className="source">
-        <span>REFERENCE</span>
+        <span>{t("Reference", "Sanggunian")}</span>
         <p>{a.sourceReference}</p>
       </div>
       {actions && <div className="card-actions">{actions}</div>}

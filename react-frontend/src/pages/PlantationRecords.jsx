@@ -1,11 +1,11 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { usePlantationSearchParams } from "../context/PlantationScope";
+import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { ErrorBox, PageTitle } from "../components/UI";
 import MonitoringTable, { SummaryCards } from "../components/MonitoringTable";
 
 export default function PlantationRecords() {
-  const [params] = useSearchParams();
-  const plantation = params.get("plantation");
+  const [,, plantation] = usePlantationSearchParams();
   const state = useApi("dashboard");
   const a = state.data?.data?.attributes;
   const activityCount = a?.activities
@@ -30,10 +30,10 @@ export default function PlantationRecords() {
       <ErrorBox>{state.error}</ErrorBox>
       <SummaryCards
         items={[
-          ["Analyses", a?.classifications?.total],
-          ["Manual observations", a?.observations?.totalRecords],
-          ["Activities", activityCount],
-          ["Harvest entries", a?.harvests?.totalRecords],
+          ["Analyses", a?.classifications?.total, "leaf"],
+          ["Manual observations", a?.observations?.totalRecords, "document"],
+          ["Activities", activityCount, "check-circle"],
+          ["Harvest entries", a?.harvests?.totalRecords, "box"],
         ]}
       />
       <div className="record-module-links">

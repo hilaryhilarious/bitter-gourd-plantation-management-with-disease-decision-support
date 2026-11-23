@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AuditEventController;
+use App\Http\Middleware\RecordAuditEvent;
 use App\Http\Controllers\Api\V1\PlantationController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
@@ -28,12 +30,12 @@ Route::prefix('auth')->group(function () {
     Route::post('register', [
         AuthController::class,
         'register',
-    ])->middleware('throttle:6,1');
+    ])->middleware(['throttle:6,1', RecordAuditEvent::class.':sessions,register']);
 
     Route::post('login', [
         AuthController::class,
         'login',
-    ])->middleware('throttle:6,1');
+    ])->middleware(['throttle:6,1', RecordAuditEvent::class.':sessions,login']);
 });
 
 Route::get('owner-analytics', OwnerAnalyticsController::class)
@@ -46,6 +48,7 @@ Route::get(
     'plantations/{plantation}/classifications/{classification}/guidance',
     [ClassificationController::class, 'guidance']
 )
+    ->middleware(['auth:api', EnsureAccountIsActive::class])
     ->scopeBindings()
     ->name('plantations.classifications.guidance');
 
@@ -53,7 +56,11 @@ Route::get(
 Route::middleware([
     'auth:api',
     EnsureAccountIsActive::class,
+    RecordAuditEvent::class,
 ])->group(function () {
+    Route::get('audit-events', [AuditEventController::class, 'index'])
+        ->name('audit-events.index');
+
     Route::prefix('auth')->group(function () {
         Route::get('me', [
             AuthController::class,
@@ -122,6 +129,9 @@ Route::middleware([
 
     Route::patch('users/{user}', [UserController::class, 'update'])
     ->name('users.update');
+
+    Route::get('disease-classes', [GuidanceController::class, 'diseaseClasses'])
+        ->name('disease-classes.index');
 
     //Observation routes
     Route::get('observation-types', [ObservationController::class, 'types'])

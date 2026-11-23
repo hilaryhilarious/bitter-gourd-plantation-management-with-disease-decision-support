@@ -1,21 +1,23 @@
+import { usePlantationSearchParams } from "../context/PlantationScope";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { CheckCircle2, ImagePlus, Leaf, ShieldCheck, UploadCloud, } from "../components/Icons";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
 import { api, attrs, entity, message, rows } from "../services/api";
 import { Badge, DateText, Empty, ErrorBox, Field, Loading, Modal, Notice, PageTitle, Pagination, PlantationPicker, PrivateImage, } from "../components/UI";
+import { useLanguage } from "../context/LanguageContext";
 import AutomaticGuidance from "../components/AutomaticGuidance";
 
-function ResultDialog({ record, plantation, close, updated }) {
+function ResultDialog({ record, plantation, close, updated, language }) {
   const { owner, can } = useAuth();
   const [current, setCurrent] = useState(record);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const a = attrs(current);
+  const t = (english, tagalog) => language === "fil" ? tagalog : english;
   return (
-    <Modal title="Leaf classification" close={() => !busy && close()}>
+    <Modal title={t("Leaf classification", "Pagsusuri ng dahon")} close={() => !busy && close()}>
       <div className="result-layout">
         <PrivateImage
           plantationId={plantation}
@@ -23,15 +25,15 @@ function ResultDialog({ record, plantation, close, updated }) {
           alt={`Submitted leaf. Prediction: ${a.displayName}`}
         />
         <div>
-          <span className="eyebrow">MODEL PREDICTION</span>
+          <span className="eyebrow">{t("MODEL PREDICTION", "HULA NG MODELO")}</span>
           <h2>{a.displayName || a.modelLabel}</h2>
           <div className="confidence">
             {(Number(a.confidenceScore) * 100).toFixed(2)}
             <small>%</small>
           </div>
-          <p className="muted">Model confidence · not diagnostic certainty</p>
+          <p className="muted">{t("Model confidence", "Kumpiyansa ng modelo")}</p>
           <Badge>
-            {a.belowThreshold ? "Below threshold" : "Above threshold"}
+            {a.belowThreshold ? t("Below threshold", "Mas mababa sa pamantayan") : t("Above threshold", "Pasok sa pamantayan")}
           </Badge>
           <p className="muted">
             Guidance threshold: {(Number(a.reviewThreshold) * 100).toFixed(0)}%
@@ -39,22 +41,22 @@ function ResultDialog({ record, plantation, close, updated }) {
           <p>
             <DateText value={a.classifiedAt} time />
           </p>
-          <Badge>{a.reviewStatus}</Badge>
+          <Badge>{a.reviewStatus === "pending" ? t("Pending", "Naghihintay ng pagsusuri") : a.reviewStatus === "reviewed" ? t("Reviewed", "Nasuri na") : a.reviewStatus}</Badge>
         </div>
       </div>
       <div className="insight-note">
         <ShieldCheck size={20} />
         <p>
           {a.belowThreshold
-            ? "This result is below the guidance threshold. Disease-specific guidance is withheld; continue field observation."
-            : "This prediction supports farm decisions. Inspect the plant and use reviewed guidance before taking action."}
+            ? t("Uncertain result. Retake a clearer photo or request a field review.", "Hindi tiyak ang resulta. Kumuha ulit ng malinaw na larawan o magpasuri sa bukid.")
+            : t("Inspect the plant and consult reviewed guidance before taking action.", "Suriin ang halaman at basahin ang nasuring gabay bago kumilos.")}
         </p>
       </div>
       {a.reviewStatus === "reviewed" ? (
         <div className="review-box">
           <h3>
             <CheckCircle2 size={17} />
-            Owner review recorded
+            {t("Owner review recorded", "Naitala na ang pagsusuri ng may-ari")}
           </h3>
           <p>{a.reviewNotes}</p>
           <small>
@@ -91,12 +93,11 @@ function ResultDialog({ record, plantation, close, updated }) {
               }
             }}
           >
-            <h3>Record an owner review</h3>
+            <h3>{t("Record an owner review", "Itala ang pagsusuri ng may-ari")}</h3>
             <p className="muted">
-              Your notes are saved without changing the original label or
-              confidence. A recorded review cannot be replaced.
+              {t("Your notes are saved without changing the original label or\n              confidence. A recorded review cannot be replaced.", "Nai-save ang iyong mga tala habang nananatili ang orihinal na hula at kumpiyansa. Isang beses lang maaaring magtala ng pagsusuri.")}
             </p>
-            <Field label="Review notes">
+            <Field label={t("Review notes", "Mga tala ng pagsusuri")}>
               <textarea
                 required
                 maxLength={5000}
@@ -106,7 +107,7 @@ function ResultDialog({ record, plantation, close, updated }) {
             </Field>
             <ErrorBox>{error}</ErrorBox>
             <button className="button" disabled={busy}>
-              {busy ? "Saving review..." : "Record review"}
+              {busy ? t("Saving review...", "Sine-save ang pagsusuri…") : t("Record review", "I-save ang pagsusuri")}
             </button>
           </form>
         )
@@ -114,14 +115,15 @@ function ResultDialog({ record, plantation, close, updated }) {
       <AutomaticGuidance
         plantationId={plantation}
         classificationId={current.id}
+        language={language}
       />
     </Modal>
   );
 }
 export default function Classifications() {
-  const [params, setParams] = useSearchParams();
-  const plantation = params.get("plantation") || "";
+  const [params, setParams, plantation] = usePlantationSearchParams();
   const recordParam = params.get("record");
+  const { language, t } = useLanguage();
   const [page, setPage] = useState(1);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
@@ -172,11 +174,11 @@ export default function Classifications() {
     if (!candidate) return;
     setNotice("");
     if (!["image/jpeg", "image/png", "image/webp"].includes(candidate.type)) {
-      setError("Choose a JPEG, PNG, or WebP image.");
+      setError(t("Choose a JPEG, PNG, or WebP image.", "Pumili ng larawang JPEG, PNG o WebP."));
       return;
     }
-    if (candidate.size > 5 * 1024 * 1024) {
-      setError("The image must not exceed 5 MB.");
+    if (candidate.size > 10 * 1024 * 1024) {
+      setError(t("The image must not exceed 10 MB.", "Hindi dapat lumampas sa 10 MB ang larawan."));
       return;
     }
     setFile(candidate);
@@ -184,54 +186,54 @@ export default function Classifications() {
   return (
     <>
       <PageTitle
-        eyebrow="AI-ASSISTED PLANT CARE"
-        title="Leaf analyses"
-        description="Upload a leaf image, receive a prediction and view matching guidance."
+        eyebrow={t("AI-ASSISTED PLANT CARE", "PANGANGALAGA NG HALAMAN GAMIT ANG AI")}
+        title={t("Leaf analyses", "Mga pagsusuri ng dahon")}
+        description={t("Upload a leaf image, receive a prediction and view matching guidance.", "Mag-upload ng larawan ng dahon upang makita ang hula at kaukulang gabay.")}
       />
       <PlantationPicker
+        language={language}
         disabled={busy}
         value={plantation}
-        onChange={(value) => setParams(value ? { plantation: value } : {})}
+        onChange={(value) => setParams({ plantation: value })}
       />
       <Notice>{notice}</Notice>
       <ErrorBox>{error}</ErrorBox>
       {plantation ? (
         <>
           <section className="panel gd-leaf-upload">
-            <div className="panel-heading"><div><h2>Analyze a leaf image</h2><p>Choose a clear bitter-gourd leaf photo. JPEG, PNG or WebP, up to 5 MB.</p></div></div>
+            <div className="panel-heading"><div><h2>{t("Analyze a leaf image", "Suriin ang larawan ng dahon")}</h2><p>{t("Choose a clear bitter-gourd leaf photo. JPEG, PNG or WebP, up to 10 MB.", "Pumili ng malinaw na larawan ng dahon ng ampalaya. JPEG, PNG o WebP, hanggang 10 MB.")}</p></div></div>
             <form onSubmit={async event => {
               event.preventDefault();
               if (!file || busy) return;
               setBusy(true); setError(""); setNotice("");
               try {
                 const form = new FormData(); form.append("image", file);
-                const saved = entity(await api.post(`plantations/${plantation}/classifications`, form));
+                const saved = entity(await api.post(`plantations/${plantation}/classifications?lang=${language}`, form));
                 if (!saved?.id) throw new Error("The server did not return a saved classification.");
                 setSelected(saved); setFile(null);
                 if (fileRef.current) fileRef.current.value = "";
-                setNotice("Analysis saved. Open the result to view automatically selected guidance.");
+                setNotice(t("Analysis saved.", "Nai-save ang pagsusuri."));
                 history.reload();
               } catch (err) { setError(message(err)); }
               finally { setBusy(false); }
             }}>
               <div className="gd-image-picker" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(!busy)choose(event.dataTransfer.files?.[0]);}}>
-                <input className="gd-file-hidden" id="leaf-image-input" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Choose leaf image" onChange={event => choose(event.target.files?.[0])}/>
-                {preview ? <img className="gd-leaf-preview" src={preview} alt="Selected leaf"/> : <ImagePlus size={36}/>}
-                <strong>{file ? file.name : "Choose a leaf photo"}</strong>
-                <span>{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · Ready to analyze` : "Drag an image here or browse your files"}</span>
-                <button type="button" className="gd-browse-image" disabled={busy} onClick={()=>fileRef.current?.click()}>{file ? "Change image" : "Choose image"}</button>
+                <input className="gd-file-hidden" id="leaf-image-input" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label={t("Choose leaf image", "Pumili ng larawan ng dahon")} onChange={event => choose(event.target.files?.[0])}/>
+                {preview ? <img className="gd-leaf-preview" src={preview} alt={t("Selected leaf", "Napiling dahon")}/> : <ImagePlus size={36}/>}
+                <strong>{file ? file.name : t("Choose a leaf photo", "Pumili ng larawan ng dahon")}</strong>
+                <span>{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · ${t("Ready to analyze", "Handa nang suriin")}` : t("Drag an image here or browse your files", "I-drag ang larawan dito o hanapin ito sa iyong mga file")}</span>
+                <button type="button" className="gd-browse-image" disabled={busy} onClick={()=>fileRef.current?.click()}>{file ? t("Change image", "Palitan ang larawan") : t("Choose image", "Pumili ng larawan")}</button>
               </div>
-              <button type="submit" className="button" disabled={!file || busy}><UploadCloud size={18}/>{busy ? "Analyzing image..." : "Analyze image"}</button>
-              {busy && <p role="status">Processing the image. Please keep this page open.</p>}
+              <button type="submit" className="button" disabled={!file || busy}><UploadCloud size={18}/>{busy ? t("Analyzing image...", "Sinusuri ang larawan…") : t("Analyze image", "Suriin ang larawan")}</button>
+              {busy && <p role="status">{t("Processing the image. Please keep this page open.", "Sinusuri ang larawan. Panatilihing bukas ang pahinang ito.")}</p>}
             </form>
           </section>
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Classification history</h2>
+                <h2>{t("Classification history", "Kasaysayan ng pagsusuri")}</h2>
                 <p>
-                  Original predictions are preserved. Owner reviews are recorded
-                  separately.
+                  {t("Original predictions are preserved. Owner reviews are recorded\n                  separately.", "Nananatili ang mga orihinal na hula. Hiwalay na itinatala ang pagsusuri ng may-ari.")}
                 </p>
               </div>
             </div>
@@ -245,11 +247,11 @@ export default function Classifications() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Prediction</th>
-                        <th>Confidence</th>
-                        <th>Guidance threshold</th>
-                        <th>Review</th>
-                        <th>Classified</th>
+                        <th>{t("Prediction", "Hula")}</th>
+                        <th>{t("Confidence", "Kumpiyansa")}</th>
+                        <th>{t("Guidance threshold", "Pamantayan para sa gabay")}</th>
+                        <th>{t("Review", "Pagsusuri ng may-ari")}</th>
+                        <th>{t("Classified", "Petsa ng pagsusuri")}</th>
                         <th />
                       </tr>
                     </thead>
@@ -267,12 +269,12 @@ export default function Classifications() {
                             <td>
                               <Badge>
                                 {a.belowThreshold
-                                  ? "Below threshold"
-                                  : "Above threshold"}
+                                  ? t("Below threshold", "Mas mababa sa pamantayan")
+                                  : t("Above threshold", "Pasok sa pamantayan")}
                               </Badge>
                             </td>
                             <td>
-                              <Badge>{a.reviewStatus}</Badge>
+                              <Badge>{a.reviewStatus === "pending" ? t("Pending", "Naghihintay ng pagsusuri") : a.reviewStatus === "reviewed" ? t("Reviewed", "Nasuri na") : a.reviewStatus}</Badge>
                             </td>
                             <td>
                               <DateText value={a.classifiedAt} time />
@@ -282,7 +284,7 @@ export default function Classifications() {
                                 className="text-button"
                                 onClick={() => setSelected(r)}
                               >
-                                View result
+                                {t("View result", "Tingnan ang resulta")}
                               </button>
                             </td>
                           </tr>
@@ -292,8 +294,8 @@ export default function Classifications() {
                   </table>
                 </div>
               ) : (
-                <Empty title="No leaf predictions yet">
-                  Your first saved prediction will appear here.
+                <Empty title={t("No leaf predictions yet", "Wala pang pagsusuri ng dahon")}>
+                  {t("Your first saved prediction will appear here.", "Dito lalabas ang una mong na-save na resulta.")}
                 </Empty>
               ))
             )}
@@ -305,8 +307,8 @@ export default function Classifications() {
           </section>
         </>
       ) : (
-        <Empty title="Choose a plantation first">
-          Every prediction belongs to a growing cycle.
+        <Empty title={t("Choose a plantation first", "Pumili muna ng taniman")}>
+          {t("Every prediction belongs to a growing cycle.", "Ang bawat hula ay nakaugnay sa isang siklo ng pagtatanim.")}
         </Empty>
       )}
       {selected && (
@@ -318,6 +320,7 @@ export default function Classifications() {
             if (recordParam) setParams({ plantation }, { replace: true });
           }}
           updated={history.reload}
+          language={language}
         />
       )}
     </>

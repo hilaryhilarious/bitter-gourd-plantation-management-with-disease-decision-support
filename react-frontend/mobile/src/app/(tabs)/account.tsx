@@ -1,16 +1,22 @@
 import { useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
+import { AnalysisLanguageButton, useAnalysisLanguage } from '../../gourdian/analysisLanguage';
 import { useSession } from '../../gourdian/session';
 import { Badge, Button, Card, C, Heading, Screen, s } from '../../gourdian/ui';
 
 export default function Account() {
 	const { session, logout } = useSession();
+	const { t } = useAnalysisLanguage();
 	const [busy, setBusy] = useState(false);
 	const user = session?.user;
 
 	return (
 		<Screen>
-			<Heading title="Account" subtitle="Caretaker account details" />
+			<Heading title="Account" subtitle={t("Caretaker account details", "Detalye ng account ng tagapag-alaga")} />
+			<Card>
+				<Text style={s.h2}>{t("Language", "Wika")}</Text>
+				<AnalysisLanguageButton disabled={busy} />
+			</Card>
 			<Card>
 				<View style={s.rowBetween}>
 					<Text style={s.h2}>{user?.name}</Text>

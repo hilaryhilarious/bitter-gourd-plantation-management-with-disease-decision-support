@@ -26,7 +26,7 @@ class LeafInferenceService
                     'file',
                     'image',
                     'mimes:jpg,jpeg,png,webp',
-                    'max:5120',
+                    'max:10240',
                 ],
             ]
         )->validate();
@@ -36,7 +36,7 @@ class LeafInferenceService
         $modelPath = (string) config('ai.model_path');
 
         if (
-            $url === ''
+            $url !== 'http://127.0.0.1:8001'
             || $key === ''
             || ! is_file($modelPath)
         ) {
@@ -58,8 +58,9 @@ class LeafInferenceService
         try {
             $response = Http::acceptJson()
                 ->withHeaders([
-                    'X-Service-Key' => $key,
+                    'X-API-Key' => $key,
                 ])
+                ->withOptions(['allow_redirects' => false])
                 ->connectTimeout(5)
                 ->timeout((int) config('ai.timeout', 60))
                 ->attach(
@@ -86,7 +87,7 @@ class LeafInferenceService
         if (in_array($response->status(), [413, 422], true)) {
             $allowedMessages = [
                 'The image is empty.',
-                'The image must not exceed 5 MB.',
+                'The image must not exceed 10 MB.',
                 'Use a JPEG, PNG, or WebP image.',
                 'The image exceeds 20 megapixels.',
                 'The image is invalid or too large.',
@@ -119,6 +120,17 @@ class LeafInferenceService
             $this->invalidResponse();
         }
 
+        if (($result['accepted'] ?? null) === false) {
+            if (! in_array($result['reason'] ?? null, [
+                'too_small', 'too_dark', 'too_bright', 'too_blurry',
+                'not_bitter_gourd_leaf',
+            ], true)) {
+                $this->invalidResponse();
+            }
+
+            return $result;
+        }
+
         $this->validateResult($result, $modelPath);
 
         return $result;
@@ -133,7 +145,15 @@ class LeafInferenceService
         array $result,
         string $modelPath
     ): void {
+        if (($result['accepted'] ?? null) !== true
+            || ! is_bool($result['is_confident'] ?? null)) {
+            $this->invalidResponse();
+        }
+
         $validator = Validator::make($result, [
+            'validator_score' => ['required', 'numeric', 'between:0,1'],
+            'validator_version' => ['required', 'in:leaf-validator-v1'],
+            'inference_ms' => ['required', 'numeric', 'min:0'],
             'outputIndex' => ['required', 'integer', 'between:0,3'],
             'modelLabel' => ['required', 'string'],
             'displayName' => ['required', 'string'],

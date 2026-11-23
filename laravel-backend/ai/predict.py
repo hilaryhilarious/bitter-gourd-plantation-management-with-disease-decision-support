@@ -63,7 +63,7 @@ class LeafValidator:
         ):
             raise ValueError("Unexpected leaf validator configuration.")
 
-        self.threshold = float(config["threshold"])
+        self.threshold = float(os.getenv("VALIDATOR_THRESHOLD", "0.5"))
 
         if not 0 < self.threshold <= 1:
             raise ValueError("Invalid leaf validator threshold.")
