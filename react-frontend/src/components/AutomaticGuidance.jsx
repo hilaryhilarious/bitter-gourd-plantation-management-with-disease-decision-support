@@ -4,17 +4,20 @@ import { ErrorBox, Loading } from "./UI";
 export default function AutomaticGuidance({
   plantationId,
   classificationId,
+  language = "en",
 }) {
   const state = useApi(
     `plantations/${encodeURIComponent(
       plantationId,
     )}/classifications/${encodeURIComponent(
       classificationId,
-    )}/guidance`,
+  language = "en",
+    )}/guidance?lang=${language}`,
   );
 
   const recommendations = state.data?.data || [];
   const context = state.data?.context;
+  const t = (english, tagalog) => language === "fil" ? tagalog : english;
 
   return (
     <section
@@ -24,7 +27,7 @@ export default function AutomaticGuidance({
         borderTop: "1px solid #dce7df",
       }}
     >
-      <h3>Recommended actions</h3>
+      <h3>{t("Recommended actions", "Mga inirerekomendang hakbang")}</h3>
 
       {state.loading && <Loading />}
 
@@ -36,8 +39,12 @@ export default function AutomaticGuidance({
         <>
           <p className="muted">
             {context?.message ||
-              "No recommendations are available for this result."}
+              t("No recommendations are available for this result.", "Walang rekomendasyon para sa resultang ito.")}
           </p>
+
+          {context?.diseaseAlert?.message && (
+            <p className="insight-note" role="status"><strong>{t("Disease alert", "Babala sa sakit")}</strong> {context.diseaseAlert.message}</p>
+          )}
 
           {recommendations.map((item) => {
             const attributes = item.attributes || {};
@@ -72,7 +79,7 @@ export default function AutomaticGuidance({
                     className="muted"
                     style={{ margin: "10px 0 0", fontSize: 12 }}
                   >
-                    Source: {attributes.sourceReference}
+                    {t("Source", "Sanggunian")}: {attributes.sourceReference}
                   </p>
                 )}
               </article>

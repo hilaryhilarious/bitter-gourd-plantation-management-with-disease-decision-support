@@ -19,11 +19,13 @@ class ClassificationResource extends JsonResource
         $version = $mapping?->modelVersion;
         $diseaseClass = $mapping?->diseaseClass;
 
-        $threshold = $version !== null
+        $threshold = $version?->review_threshold !== null
             ? (float) $version->review_threshold
             : null;
 
-        $belowThreshold = $threshold === null
+        $metadata = $this->inference_metadata ?? [];
+        $lowConfidence = ($metadata['status'] ?? null) === 'low_confidence';
+        $belowThreshold = $lowConfidence || $threshold === null
             || (float) $this->confidence_score < $threshold;
 
         return [
@@ -41,6 +43,12 @@ class ClassificationResource extends JsonResource
                 'belowThreshold' => $belowThreshold,
                 'diseaseGuidanceWithheld' => $belowThreshold
                     || ! $diseaseClass?->is_active,
+                'status' => $metadata['status'] ?? null,
+                'retake' => $belowThreshold,
+                'probabilities' => $metadata['probabilities'] ?? null,
+                'validatorScore' => $metadata['validatorScore'] ?? null,
+                'validatorVersion' => $metadata['validatorVersion'] ?? null,
+                'inferenceMs' => $metadata['inferenceMs'] ?? null,
                 'reviewStatus' => $this->review_status,
                 'reviewedBy' => $this->reviewed_by !== null
                     ? (string) $this->reviewed_by

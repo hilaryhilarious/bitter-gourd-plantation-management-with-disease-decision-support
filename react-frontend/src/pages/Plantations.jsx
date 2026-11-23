@@ -440,6 +440,11 @@ export function PlantationDetail() {
                 "Planting batches",
                 "Track seedlings, living plants, replacements, and harvests by batch.",
               ],
+              [
+                "planting-batches/dashboard",
+                "Batch dashboard",
+                "View batch totals, observed living plants, replacements, and harvest production.",
+              ],
             ].map(([path, title, text]) => (
               <Link
                 className="module-card"

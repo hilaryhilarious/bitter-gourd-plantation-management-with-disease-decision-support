@@ -11,6 +11,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { Menu, X, LogOut, Icon } from "./Icons";
+import { useLanguage } from "../context/LanguageContext";
+import { PlantationScopeProvider } from "../context/PlantationScope";
 import { useAuth } from "../context/AuthContext";
 
 const recordLinks = [
@@ -22,10 +24,25 @@ const recordLinks = [
   ["/advisor", "Maintenance advisor"],
 ];
 const ownerLinks = [["/", "Dashboard"], ["/caretakers-plantations", "Caretakers & plantations"], ["/records", "Plantation records"], ["/guidance", "Guidance"], ["/profile", "Account"]];
-const isRecordPath = path => recordLinks.some(([url]) => path === url || path.startsWith(url + "/"));
+const isRecordPath = path => /^\/planting-batches(?:\/|$)/.test(path) || recordLinks.some(([url]) => path === url || path.startsWith(url + "/"));
 
 export default function Layout() {
   const auth = useAuth();
+  const { t } = useLanguage();
+  const names = {
+    Dashboard: "Dashboard",
+    "Caretakers & plantations": "Mga tagapag-alaga at taniman",
+    "Plantation records": "Mga tala ng taniman",
+    Guidance: "Gabay",
+    Account: "Account",
+    "All records": "Lahat ng tala",
+    "Leaf analyses": "Mga pagsusuri ng dahon",
+    "Manual observations": "Mga obserbasyon",
+    "Farm activities": "Mga gawain sa bukid",
+    "Harvest records": "Mga tala ng ani",
+    "Maintenance advisor": "Gabay sa pangangalaga",
+  };
+  const navName = (label) => t(label, names[label] || label);
   const navigate = useNavigate();
   const location = useLocation();
   const [mobile, setMobile] = useState(
@@ -159,7 +176,7 @@ export default function Layout() {
           onClick={() => setOpen(false)}
         />
       )}
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content", "Lumaktaw sa pangunahing nilalaman")}</a>
       <aside
         id="app-sidebar"
         ref={sidebarRef}
@@ -194,17 +211,17 @@ export default function Layout() {
         <nav aria-label="Main navigation">
           {links.map(([path, title], index) => path === "/records" ? (
             <div className="gd-record-group" key={path} ref={recordGroupRef}>
-              <button type="button" className={`gd-record-trigger ${isRecordPath(location.pathname) ? "active" : ""}`} aria-label="Plantation records" title="Plantation records" aria-expanded={recordsOpen} aria-controls="gd-record-submenu" onClick={() => setRecordsOpen(value => !value)}>
-                <Icon name="document" size={20}/><span className="gd-nav-label">Plantation records</span><span className={`gd-record-chevron ${recordsOpen ? "is-open" : ""}`} aria-hidden="true"/>
+              <button type="button" className={`gd-record-trigger ${isRecordPath(location.pathname) ? "active" : ""}`} aria-label={navName("Plantation records")} title={navName("Plantation records")} aria-expanded={recordsOpen} aria-controls="gd-record-submenu" onClick={() => setRecordsOpen(value => !value)}>
+                <Icon name="document" size={20}/><span className="gd-nav-label">{navName("Plantation records")}</span><span className={`gd-record-chevron ${recordsOpen ? "is-open" : ""}`} aria-hidden="true"/>
               </button>
               <div id="gd-record-submenu" className="gd-record-submenu" hidden={!recordsOpen}>
-                <span className="gd-flyout-heading">Plantation records</span>
-                {recordLinks.map(([url, label]) => <NavLink key={url} to={url} end className={({isActive}) => isActive ? "active" : ""} onClick={() => { if (mobile) setOpen(false); if (!open) setRecordsOpen(false); }}><span className="gd-submenu-dot" aria-hidden="true"/><span>{label}</span></NavLink>)}
+                <span className="gd-flyout-heading">{navName("Plantation records")}</span>
+                {recordLinks.map(([url, label]) => <NavLink key={url} to={url} end className={({isActive}) => isActive ? "active" : ""} onClick={() => { if (mobile) setOpen(false); if (!open) setRecordsOpen(false); }}><span className="gd-submenu-dot" aria-hidden="true"/><span>{navName(label)}</span></NavLink>)}
               </div>
             </div>
           ) : (
-            <NavLink key={path} title={title} aria-label={title} to={path} end={path === "/"} className={({isActive}) => active(path, isActive) ? "active" : ""} onClick={() => mobile && setOpen(false)}>
-              <Icon name={navIcons[index]} size={20}/><span className="gd-nav-label">{title}</span>
+            <NavLink key={path} title={navName(title)} aria-label={navName(title)} to={path} end={path === "/"} className={({isActive}) => active(path, isActive) ? "active" : ""} onClick={() => mobile && setOpen(false)}>
+              <Icon name={navIcons[index]} size={20}/><span className="gd-nav-label">{navName(title)}</span>
             </NavLink>
           ))}
         </nav>
@@ -215,7 +232,7 @@ export default function Layout() {
           </Link>
           <button className="gd-logout" aria-label="Log out" title="Log out" onClick={logout} disabled={signingOut}>
             <LogOut size={19} />
-            <span className="gd-nav-label">{signingOut ? "Logging out..." : "Log out"}</span>
+            <span className="gd-nav-label">{signingOut ? t("Logging out…", "Nagla-log out…") : t("Log out", "Mag-log out")}</span>
           </button>
         </div>
       </aside>
@@ -233,7 +250,7 @@ export default function Layout() {
               <Menu size={23} />
             </button>
             <span className="gd-breadcrumb">
-              Overview <span className="gd-breadcrumb-divider">/</span> {recordLinks.find(([path]) => location.pathname === path)?.[1] || links.find(([path]) => active(path, path === "/"? location.pathname === "/" : location.pathname.startsWith(path)))?.[1] || "Plantation records"}
+              {t("Overview", "Pangkalahatan")} <span className="gd-breadcrumb-divider">/</span> {navName(recordLinks.find(([path]) => location.pathname === path)?.[1] || links.find(([path]) => active(path, path === "/"? location.pathname === "/" : location.pathname.startsWith(path)))?.[1] || "Plantation records")}
             </span>
           </div>
           <div className="gd-topbar-actions">
@@ -247,12 +264,12 @@ export default function Layout() {
               aria-label="Log out of GourDian AI"
             >
               <LogOut size={17} />
-              <span>{signingOut ? "Logging out..." : "Log out"}</span>
+              <span>{signingOut ? t("Logging out…", "Nagla-log out…") : t("Log out", "Mag-log out")}</span>
             </button>
           </div>
         </header>
         <main className="gd-content" id="main-content" tabIndex={-1}>
-          <Outlet />
+          <PlantationScopeProvider accountId={auth.user?.id} key={auth.user?.id}><Outlet /></PlantationScopeProvider>
           <footer className="gd-footer">GourDian AI | Owner web portal <span>Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Flaticon</a></span></footer>
         </main>
       </div>

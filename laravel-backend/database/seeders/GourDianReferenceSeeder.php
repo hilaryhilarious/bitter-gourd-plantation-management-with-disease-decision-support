@@ -27,7 +27,7 @@ class GourDianReferenceSeeder extends Seeder
 
         foreach ([
             'Watering',
-            'Fertilization',
+            'Fertilizer application',
             'Pruning',
             'Trellising',
             'Weeding',
